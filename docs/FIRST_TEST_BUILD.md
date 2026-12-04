@@ -16,8 +16,11 @@ npm start
 
 1. Sambungkan laptop host ke TV lewat HDMI dan pilih **Extend Display**.
 2. Buka `http://localhost:3000/admin` di jendela browser pada layar laptop. Masukkan kode admin yang muncul di terminal.
-3. Buka halaman utama (`/`) di jendela browser terpisah lewat alamat IP Wi-Fi laptop, misalnya `http://192.168.1.10:3000/`. Geser jendela itu ke TV lalu klik **Layar penuh**.
-4. Sambungkan HP peserta ke Wi-Fi yang sama dan pindai QR di TV. QR mengarah ke `/join` di alamat jaringan laptop. Wi-Fi perlu mengizinkan HP mengakses laptop.
+3. Di Mac, buka **System Settings → Wi-Fi → Details** pada jaringan yang aktif, lalu pilih **TCP/IP** dan lihat **IP Address**. Gunakan alamat IPv4 yang tertera di Mac.
+4. Buka `http://IP-MAC:3000/` di jendela browser terpisah. Ganti `IP-MAC` dengan alamat yang kamu temukan. Geser jendela itu ke TV lalu klik **Layar penuh**.
+5. Sambungkan HP peserta ke Wi-Fi yang sama dan pindai QR di TV. Kamu juga bisa membuka `http://IP-MAC:3000/join` secara langsung dari HP. Wi-Fi perlu mengizinkan HP mengakses Mac.
+
+Untuk menguji halaman peserta dari Mac yang menjalankan server, buka `http://localhost:3000/join`. Jika halaman ini terbuka tetapi HP gagal mengakses alamat IP Mac, periksa apakah firewall Mac mengizinkan koneksi masuk untuk Node.js dan apakah Wi-Fi mengizinkan perangkat saling terhubung.
 
 Halaman utama menampilkan sambutan atau sesi yang sedang aktif. Host mengganti sesi dan memoderasi kiriman dari layar laptop. Tautan lama `/display` otomatis mengarah ke halaman utama.
 
