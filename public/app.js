@@ -1,11 +1,13 @@
 import {api, headRevision, consumeAuthRedirect, sendMagicLink, signedInEmail, hasSession, signOut, uploadPhoto, uploadMusic} from '/backend.js'
 
 const app = document.querySelector('#app')
-const role = location.pathname.slice(1)
+const role = location.pathname.replace(/\/+$/, '').slice(1)
+if (role === 'display') location.replace('/') // old address: the TV is the home page now
+const isTv = role === '' || role === 'display'
 const activities = {
-  memories: {title: 'Our Memories', icon: '▧', blurb: 'Slideshow foto komunitas di layar TV'},
-  sharing: {title: 'Christmas Sharing', icon: '✧', blurb: 'Bagikan cerita Natalmu dari HP', limit: 600, noun: 'Cerita', fallback: 'Momen apa tahun ini yang paling ingin kamu ceritakan ke teman-teman DATE?'},
-  gratitude: {title: 'Gratitude Tree', icon: '♢', blurb: 'Ucapan syukur menjadi ornamen pohon', limit: 180, noun: 'Ucapan syukur', fallback: 'Apa satu hal yang kamu syukuri tahun ini?'}
+  memories: {title: 'Our Memories', icon: '▧'},
+  sharing: {title: 'Christmas Sharing', icon: '✧', limit: 600, noun: 'Cerita', fallback: 'Momen apa tahun ini yang paling ingin kamu ceritakan ke teman-teman DATE?'},
+  gratitude: {title: 'Gratitude Tree', icon: '♢', limit: 180, noun: 'Ucapan syukur', fallback: 'Apa satu hal yang kamu syukuri tahun ini?'}
 }
 const PAGE_CHARS = 260
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -15,7 +17,8 @@ audio.loop = true
 let current, adminState, connected, sending = false, clockOffset = 0
 let slideTimer, shownSlide, localFailed = new Set(), seenOrnaments = new Set(), participantUi
 const pending = new Map()
-if (role === 'display') document.body.classList.add('projection')
+let view = 'home' // TV only: which screen the operator opened with the mouse (#memories, #sharing, #gratitude)
+let kindChoice // phone only: which feature the participant opened (#sharing, #gratitude)
 const scene = name => document.body.dataset.scene = name
 // M1 (Our Memories on TV): bare chrome, the brand becomes a house icon back to the home page.
 const brand = document.querySelector('.brand')
@@ -23,11 +26,12 @@ const brandHtml = brand.innerHTML
 function chrome(memoriesTv) {
   const on = Boolean(memoriesTv)
   document.body.classList.toggle('memories-tv', on)
-  document.querySelector('.top nav').hidden = on
   if (on) {
+    brand.href = '#'
     brand.setAttribute('aria-label', 'Kembali ke beranda')
     brand.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>'
   } else {
+    brand.href = '/'
     brand.removeAttribute('aria-label')
     brand.innerHTML = brandHtml
   }
@@ -65,10 +69,10 @@ function hero(title, subtitle, welcome = false) {
   if (subtitle) header.append(element('p', subtitle))
   return header
 }
-function homeLink() {
+function homeLink(label = 'Kembali ke beranda') {
   const el = element('a', '', 'home-link')
-  el.href = '/'
-  el.setAttribute('aria-label', 'Kembali ke beranda')
+  el.href = '#'
+  el.setAttribute('aria-label', label)
   el.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>'
   return el
 }
@@ -224,11 +228,10 @@ function buildDrifts(targets) {
 // ---------- home ----------
 function home() {
   scene('cabin')
-  document.body.classList.add('is-home')
   const cards = element('div', '', 'cards')
-  for (const info of Object.values(activities)) {
+  for (const [id, info] of Object.entries(activities)) {
     const card = element('a', '', 'card')
-    card.href = info === activities.memories ? '/display' : '/join' // Our Memories is TV-only
+    card.href = '#' + id
     const symbol = element('span', info.icon, 'card-icon')
     symbol.setAttribute('aria-hidden', 'true')
     const arrow = element('i', '→', 'card-arrow')
@@ -244,44 +247,60 @@ function home() {
 }
 
 // ---------- TV ----------
-function display() {
+// One TV screen: `view` is local to this browser (mouse navigation), data comes from the shared event state.
+function route() {
+  const name = location.hash.slice(1)
+  if (isTv) view = name in activities ? name : 'home'
+  else kindChoice = name === 'sharing' || name === 'gratitude' ? name : undefined
+  if (isTv) showView()
+  else if (current) participant()
+}
+function showView() {
   clearInterval(slideTimer)
   shownSlide = undefined
-  const info = activities[current.activity]
-  const memoriesTv = current.activity === 'memories'
-  chrome(memoriesTv)
-  scene(memoriesTv ? 'memories' : !info ? 'cabin' : 'hearth')
-  const sharing = current.activity === 'sharing' || current.activity === 'gratitude'
-  artScene(current.activity)
-  const controls = element('div', '', 'actions')
-  if (!sharing) controls.append(button('Layar penuh', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen()
-    } catch { connection.textContent = 'Layar penuh tidak tersedia di browser ini.' }
-  }, true))
-  const parts = memoriesTv ? [] : [hero(info ? info.title : 'Merry Christmas!', info ? '' : 'Sesi akan dimulai setelah host siap.', !info)]
-  if (current.activity === 'memories') parts.push(slideshowView())
-  else if (info) {
-    const prompt = element('p', current.prompt, 'paper')
+  const classes = document.body.classList
+  classes.toggle('is-home', view === 'home')
+  classes.toggle('projection', view !== 'home')
+  chrome(view === 'memories')
+  if (view === 'home') {
+    artScene('')
+    audio.pause()
+    connection.textContent = ''
+    return home()
+  }
+  if (!current) {
+    scene('hearth')
+    artScene('')
+    app.replaceChildren(homeLink(), hero('Menghubungkan…'))
+    return
+  }
+  display()
+}
+function display() {
+  const info = activities[view]
+  scene(view === 'memories' ? 'memories' : 'hearth')
+  const sharing = view === 'sharing' || view === 'gratitude'
+  artScene(view)
+  const parts = []
+  if (view === 'memories') parts.push(slideshowView())
+  else {
+    const prompt = element('p', current.prompts[view].text, 'paper')
     const closed = element('p', '', 'status closed-note')
     closed.setAttribute('role', 'status')
-    parts.push(prompt, closed)
-    parts.push(current.activity === 'gratitude' ? treeView() : storyView())
+    parts.push(hero(info.title, ''), prompt, closed, view === 'gratitude' ? treeView() : storyView(), joinBox())
   }
-  if (!memoriesTv) parts.push(joinBox(), controls)
   if (sharing) parts.unshift(homeLink())
   app.replaceChildren(...parts)
   tvUpdate()
-  if (current.activity === 'memories') slideTimer = setInterval(slideTick, 250)
+  if (view === 'memories') slideTimer = setInterval(slideTick, 250)
 }
 
 function tvUpdate() {
   const closed = app.querySelector('.closed-note')
   if (closed) closed.textContent = current.open ? '' : 'Pengiriman ditutup oleh host. Hasil tetap tampil di layar.'
-  if (current.activity === 'sharing') storyUpdate()
-  if (current.activity === 'gratitude') treeUpdate()
-  if (current.activity === 'memories') slideTick()
+  if (view === 'sharing') storyUpdate()
+  if (view === 'gratitude') treeUpdate()
+  if (view === 'memories') slideTick()
   audioUpdate()
 }
 
@@ -314,7 +333,7 @@ function slidePosition() {
   return show.repeat ? raw % items.length : Math.min(raw, items.length - 1)
 }
 function slideTick() {
-  if (current?.activity !== 'memories' || !current.slideshow) return
+  if (view !== 'memories' || !current?.slideshow) return
   const wrap = app.querySelector('.album')
   if (!wrap) return
   const items = playableSlides()
@@ -355,7 +374,7 @@ function slideTick() {
 function audioUpdate(userGesture = false) {
   const note = app.querySelector('.audio-note')
   const sound = app.querySelector('.sound')
-  const want = current?.music?.enabled
+  const want = view === 'memories' && current?.music?.enabled
   if (!want) {
     audio.pause()
     if (sound) sound.hidden = true
@@ -409,7 +428,7 @@ function storyStep(step) {
   storyUpdate()
 }
 addEventListener('keydown', event => {
-  if (role === 'display' && current?.activity === 'sharing' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+  if (isTv && view === 'sharing' && !event.altKey && !event.ctrlKey && !event.metaKey) {
     if (event.key === 'ArrowLeft') storyStep(-1)
     else if (event.key === 'ArrowRight') storyStep(1)
   }
@@ -522,7 +541,7 @@ function earlierQuestion(info, prompt, history, index) {
     entry.append(element('small', 'Draf, belum terkirim · ' + anonim(draft.name), 'muted'), element('p', draft.message))
     box.append(entry)
   }
-  app.replaceChildren(hero(info.title), questionNav(history, index), box)
+  app.replaceChildren(homeLink('Pilih fitur lain'), hero(info.title), questionNav(history, index), box)
 }
 let composeAgain = ''
 // Phone: after a successful send (question still active) show the confirmation with what was sent.
@@ -543,21 +562,38 @@ function sentView(info, snapshot, sent, history, viewIndex) {
   box.append(element('p', info.noun + ' bisa tayang di TV setelah dipilih host.' + (snapshot.open ? '' : ' Pengiriman sedang ditutup oleh host.'), 'muted'))
   const again = button(snapshot.open ? 'Tulis ' + info.noun.toLowerCase() + ' lagi' : 'Lihat formulir', () => { composeAgain = snapshot.prompt; participant(viewIndex) })
   box.append(again)
-  const parts = [hero(info.title), box]
-  if (history.length) parts.splice(1, 0, questionNav(history, viewIndex))
+  const parts = [homeLink('Pilih fitur lain'), hero(info.title), box]
+  if (history.length) parts.splice(2, 0, questionNav(history, viewIndex))
   app.replaceChildren(...parts)
+}
+// Phone: two features are open at the same time; the participant picks one (#sharing or #gratitude).
+function chooser() {
+  scene('hearth')
+  artScene('')
+  const cards = element('div', '', 'cards')
+  for (const id of ['sharing', 'gratitude']) {
+    const info = activities[id]
+    const card = element('a', '', 'card')
+    card.href = '#' + id
+    const symbol = element('span', info.icon, 'card-icon')
+    symbol.setAttribute('aria-hidden', 'true')
+    card.append(symbol, element('strong', info.title), element('small', current.prompts[id].text || 'Belum ada pertanyaan'))
+    cards.append(card)
+  }
+  app.replaceChildren(hero('Selamat datang!', 'Pilih yang ingin kamu ikuti.'), cards)
 }
 function participant(viewIndex) {
   participantUi = undefined
-  artScene(current.activity)
+  const kind = kindChoice
+  if (!kind) return chooser()
+  artScene(kind)
   scene('hearth')
-  const info = activities[current.activity]
-  // Our Memories is TV-only: the phone page just waits while it runs.
-  if (!info || current.activity === 'memories') {
-    app.replaceChildren(hero('Selamat datang!', ''), stack(element('h2', 'Menunggu sesi dimulai'), element('p', 'Halaman ini akan mengikuti sesi yang dibuka host. Tidak perlu memuat ulang.')))
+  const info = activities[kind]
+  if (!current.prompts[kind].text) {
+    app.replaceChildren(homeLink('Pilih fitur lain'), hero(info.title, ''), stack(element('h2', 'Pertanyaan belum disiapkan'), element('p', 'Halaman ini akan terisi otomatis. Tidak perlu memuat ulang.')))
     return
   }
-  const snapshot = current
+  const snapshot = {activity: kind, prompt: current.prompts[kind].text, open: current.open}
   let history = []
   if (snapshot.activity === 'sharing') {
     history = store.read('prompts:sharing', [])
@@ -641,8 +677,8 @@ function participant(viewIndex) {
       applyOpen(current.open)
     }
   })
-  const parts = [hero(info.title), stack(element('h2', snapshot.prompt), form)]
-  if (snapshot.activity === 'sharing') parts.splice(1, 0, questionNav(history, viewIndex))
+  const parts = [homeLink('Pilih fitur lain'), hero(info.title), stack(element('h2', snapshot.prompt), form)]
+  if (snapshot.activity === 'sharing') parts.splice(2, 0, questionNav(history, viewIndex))
   app.replaceChildren(...parts)
 }
 
@@ -675,7 +711,7 @@ function admin() {
   const albumPanel = element('section', '', 'panel wide album-admin')
   const photoPanel = uploadPanel()
   const queuePanel = element('section', '', 'panel wide queue')
-  app.replaceChildren(hero('Christmas Control Room', 'Atur sesi, album, musik, dan kiriman peserta.'), sessionPanel, livePanel, albumPanel, photoPanel, musicPanel(), queuePanel)
+  app.replaceChildren(hero('Christmas Control Room', 'Atur pertanyaan, album, musik, dan kiriman peserta.'), sessionPanel, livePanel, albumPanel, photoPanel, musicPanel(), queuePanel)
   buildSession(sessionPanel)
   renderLive()
 }
@@ -708,37 +744,28 @@ async function act(route, body, feedback) {
 
 function buildSession(panel) {
   const form = element('form')
-  const select = element('select')
-  for (const [id, title] of [['home', 'Halaman utama'], ...Object.entries(activities).map(([id, a]) => [id, a.title])]) {
-    const option = element('option', title)
-    option.value = id
-    select.append(option)
+  const fields = {}
+  for (const id of ['sharing', 'gratitude']) {
+    const input = element('input')
+    input.maxLength = 200
+    input.required = true
+    input.value = adminState.prompts[id] || activities[id].fallback
+    fields[id] = input
+    form.append(labelled('Pertanyaan ' + activities[id].title, input))
   }
-  select.value = adminState.activity
-  const prompt = element('input')
-  prompt.maxLength = 200
-  const promptLabel = labelled('Pertanyaan peserta', prompt)
-  const reset = () => {
-    const needsPrompt = select.value === 'sharing' || select.value === 'gratitude'
-    promptLabel.hidden = !needsPrompt
-    prompt.required = needsPrompt
-    prompt.value = adminState.prompts[select.value] || activities[select.value]?.fallback || ''
-  }
-  reset()
-  select.addEventListener('change', reset)
   const feedback = status()
-  form.append(labelled('Fitur aktif', select), promptLabel, element('button', 'Terapkan ke HP dan TV'), feedback)
+  form.append(element('button', 'Simpan pertanyaan'), feedback)
   form.addEventListener('submit', async event => {
     event.preventDefault()
     try {
-      adminState = await api('/api/admin/activity', {activity: select.value, prompt: prompt.value})
-      feedback.textContent = 'Fitur aktif sudah diperbarui di HP dan TV.'
+      for (const id of Object.keys(fields)) if (fields[id].value.trim() !== adminState.prompts[id]) adminState = await api('/api/admin/prompt', {activity: id, prompt: fields[id].value})
+      feedback.textContent = 'Pertanyaan tersimpan.'
       renderLive()
     } catch (error) { feedback.textContent = error.message }
   })
   const toggle = element('div', '', 'session-toggle')
   toggle.dataset.slot = 'session'
-  panel.replaceChildren(element('h2', '1. Sesi'), form, toggle)
+  panel.replaceChildren(element('h2', '1. Pertanyaan dan pengiriman'), form, toggle)
 }
 
 function renderLive() {
@@ -758,19 +785,11 @@ function renderTransport(panel) {
   const show = adminState.slideshow
   const feedback = status()
   const playable = adminState.album.filter(item => !item.failed).length
-  const active = adminState.activity === 'memories'
-  const startLabel = show.playing && active ? 'Jeda' : (active ? 'Lanjutkan' : 'Mulai slideshow')
-  const start = button(startLabel, async () => {
-    if (!active) {
-      await act('/api/admin/activity', {activity: 'memories'}, feedback)
-      return
-    }
-    await act('/api/admin/slideshow', {action: show.playing ? 'pause' : 'play'}, feedback)
-  })
+  const start = button(show.playing ? 'Jeda' : 'Lanjutkan', () => act('/api/admin/slideshow', {action: show.playing ? 'pause' : 'play'}, feedback))
   start.disabled = playable === 0
   const prev = button('Mundur', () => act('/api/admin/slideshow', {action: 'prev'}, feedback), true)
   const next = button('Maju', () => act('/api/admin/slideshow', {action: 'next'}, feedback), true)
-  prev.disabled = next.disabled = playable === 0 || !active
+  prev.disabled = next.disabled = playable === 0
   const duration = element('input')
   duration.type = 'number'
   duration.min = 2
@@ -788,7 +807,7 @@ function renderTransport(panel) {
   actions.append(prev, start, next)
   const info = element('p', playable === 0
     ? 'Album kosong. Tambahkan foto agar slideshow bisa dimulai.'
-    : (active ? (show.playing ? 'Sedang berjalan' : 'Dijeda') + ' · foto ' + (adminState.index + 1) + ' dari ' + playable : 'Slideshow tampil di TV setelah dimulai.'), 'status')
+    : (show.playing ? 'Berjalan di TV' : 'Dijeda') + ' · foto ' + (adminState.index + 1) + ' dari ' + playable + '. Tampil saat Our Memories dibuka di layar TV.', 'status')
   panel.replaceChildren(element('h2', '2. Kontrol slideshow'), info, actions, labelled('Durasi tiap foto (detik, 2–60)', duration), repeatLabel, feedback)
 }
 
@@ -889,22 +908,20 @@ function musicPanel() {
   const play = button('Putar di TV', () => act('/api/admin/music', {playing: true}, feedback))
   play.disabled = !adminState.music.has
   actions.append(play, button('Jeda musik', () => act('/api/admin/music', {playing: false}, feedback), true))
-  panel.append(element('h2', '5. Musik latar (opsional)'), element('p', 'Musik hanya berbunyi saat Our Memories aktif. Jika browser TV memblokir suara, TV menampilkan tombol “Aktifkan suara”. Slideshow tetap berjalan jika audio gagal.', 'muted'), name, labelled('Ganti lagu (MP3, M4A, OGG, WAV; maks. 20 MB)', input), actions, feedback)
+  panel.append(element('h2', '5. Musik latar (opsional)'), element('p', 'Musik hanya berbunyi saat Our Memories dibuka di layar TV. Jika browser TV memblokir suara, TV menampilkan tombol “Aktifkan suara”. Slideshow tetap berjalan jika audio gagal.', 'muted'), name, labelled('Ganti lagu (MP3, M4A, OGG, WAV; maks. 20 MB)', input), actions, feedback)
   return panel
 }
 
 function renderQueue(panel) {
-  const activity = adminState.activity
+  panel.replaceChildren(...['sharing', 'gratitude'].flatMap((activity, i) => queueSection(activity, i)))
+}
+function queueSection(activity, number) {
   const info = activities[activity]
   const feedback = status()
-  if (activity !== 'sharing' && activity !== 'gratitude') {
-    panel.replaceChildren(element('h2', '6. Antrean kiriman'), element('p', 'Pilih Christmas Sharing atau Gratitude Tree untuk menerima dan memoderasi kiriman.', 'muted'))
-    return
-  }
   const items = adminState.responses.filter(item => item.activity === activity).toReversed()
   const spot = adminState.spotlight
   const approved = items.filter(item => item.status === 'approved' && item.consent && item.prompt === adminState.prompts[activity])
-  const head = [element('h2', '6. Antrean ' + info.title)]
+  const head = [element('h2', '6' + 'ab'[number] + '. Antrean ' + info.title)]
   if (activity === 'sharing') {
     const story = items.find(item => item.id === spot.story)
     if (story) {
@@ -947,7 +964,9 @@ function renderQueue(panel) {
     entry.append(actions)
     list.append(entry)
   }
-  panel.replaceChildren(...head, list, feedback)
+  const section = element('section', '', 'queue-section')
+  section.append(...head, list, feedback)
+  return [section]
 }
 
 // ---------- polling ----------
@@ -965,21 +984,22 @@ async function refresh() {
     } else {
       const next = await api('/api/state')
       clockOffset = next.now - Date.now()
-      const changed = !current || current.activity !== next.activity || current.prompt !== next.prompt
+      const prompts = value => JSON.stringify([value.prompts.sharing.text, value.prompts.gratitude.text])
+      const changed = !current || prompts(current) !== prompts(next)
       const wasOpen = current?.open
       if (!sending || !changed) {
         current = next
-        if (changed) role === 'display' ? display() : participant()
-        else if (role === 'display') tvUpdate()
+        if (isTv) { if (view !== 'home') changed ? showView() : tvUpdate() }
+        else if (changed) participant()
         else if (wasOpen !== next.open) participantUi?.applyOpen(next.open)
       }
     }
-    if (role === 'display') connection.textContent = connected === false ? 'Terhubung kembali.' : 'Terhubung'
+    if (isTv) connection.textContent = view === 'home' ? '' : connected === false ? 'Terhubung kembali.' : 'Terhubung'
     else if (connected === false) connection.textContent = 'Terhubung kembali.'
     connected = true
   } catch (error) {
     if (role === 'admin' && error.status === 401) { adminState = undefined; signOut(); admin() }
-    if (connected !== false) connection.textContent = role === 'display'
+    if (connected !== false && !(isTv && view === 'home')) connection.textContent = isTv
       ? 'Koneksi terputus. Layar menampilkan tampilan terakhir dan mencoba menyambung kembali…'
       : 'Koneksi terputus. Mencoba menyambung kembali…'
     connected = false
@@ -990,7 +1010,9 @@ async function refresh() {
 }
 
 if (role === 'admin') admin()
-else if (!role) home()
-else app.append(hero('Menghubungkan…'))
-app.setAttribute('aria-busy', String(role === 'display' || role === 'join'))
-if (role) refresh()
+else {
+  addEventListener('hashchange', route)
+  if (isTv) { route(); app.setAttribute('aria-busy', 'false') }
+  else { kindChoice = ['sharing', 'gratitude'].includes(location.hash.slice(1)) ? location.hash.slice(1) : undefined; app.append(hero('Menghubungkan…')); app.setAttribute('aria-busy', 'true') }
+  refresh()
+}
