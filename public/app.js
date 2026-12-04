@@ -1,3 +1,5 @@
+import {api, headRevision, consumeAuthRedirect, sendMagicLink, signedInEmail, hasSession, signOut, uploadPhoto, uploadMusic} from '/backend.js'
+
 const app = document.querySelector('#app')
 const role = location.pathname.slice(1)
 const activities = {
@@ -8,9 +10,9 @@ const activities = {
 const PAGE_CHARS = 260
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const joinUrl = new URL('/join', location.origin).href
-const audio = new Audio('/mock-music.wav')
+const audio = new Audio()
 audio.loop = true
-let current, adminState, key = '', connected, sending = false, clockOffset = 0
+let current, adminState, connected, sending = false, clockOffset = 0
 let slideTimer, shownSlide, localFailed = new Set(), seenOrnaments = new Set(), participantUi
 const pending = new Map()
 if (role === 'display') document.body.classList.add('projection')
@@ -93,18 +95,6 @@ function paginate(text, size = PAGE_CHARS) {
   }
   if (page) pages.push(page)
   return pages.length ? pages : ['']
-}
-
-async function api(route, body) {
-  const headers = key && route.startsWith('/api/admin/') ? {Authorization: 'Bearer ' + key} : {}
-  if (body) headers['Content-Type'] = 'application/json'
-  const response = await fetch(route, {
-    ...(body ? {method: 'POST', body: JSON.stringify(body)} : {}), headers,
-    signal: AbortSignal.timeout(4500)
-  })
-  const data = await response.json()
-  if (!response.ok) throw new Error(data.error)
-  return data
 }
 
 function joinBox() {
@@ -353,6 +343,7 @@ function audioUpdate(userGesture = false) {
     if (note) note.textContent = ''
     return
   }
+  if (audio.getAttribute('src') !== current.music.src) audio.src = current.music.src
   if (!audio.paused && !userGesture) return
   audio.play().then(() => {
     if (sound) sound.hidden = true
@@ -642,35 +633,52 @@ function participant(viewIndex) {
 function admin() {
   scene('hearth')
   if (!adminState) {
-    const form = element('form')
+    const notice = consumeAuthRedirect()
     const feedback = status()
-    const secret = element('input')
-    secret.type = 'password'
-    secret.required = true
-    secret.autocomplete = 'current-password'
-    form.append(labelled('Kode admin', secret), element('button', 'Masuk'), feedback)
-    form.addEventListener('submit', async event => {
-      event.preventDefault()
-      key = secret.value
+    feedback.textContent = notice
+    const enter = async () => {
       try {
         adminState = await api('/api/admin/state')
         admin()
       } catch (error) {
-        key = ''
-        feedback.textContent = error.message
+        if (error.status === 403) { feedback.textContent = error.message; signOut() }
+        else feedback.textContent = error.message
       }
-    })
-    app.replaceChildren(hero('Christmas Control Room'), stack(form))
-    return
+    }
+    if (hasSession()) {
+      feedback.textContent = 'Memeriksa akun ' + signedInEmail() + '…'
+      app.replaceChildren(hero('Christmas Control Room'), stack(feedback))
+      enter().then(() => { if (!adminState) loginForm(feedback) })
+      return
+    }
+    return loginForm(feedback)
   }
   const sessionPanel = element('section', '', 'panel wide')
   const livePanel = element('section', '', 'panel wide live')
   const albumPanel = element('section', '', 'panel wide album-admin')
-  const uploadPanel = uploadMock()
+  const photoPanel = uploadPanel()
   const queuePanel = element('section', '', 'panel wide queue')
-  app.replaceChildren(hero('Christmas Control Room', 'Atur sesi, album, musik, dan kiriman peserta.'), sessionPanel, livePanel, albumPanel, uploadPanel, musicPanel(), queuePanel)
+  app.replaceChildren(hero('Christmas Control Room', 'Atur sesi, album, musik, dan kiriman peserta.'), sessionPanel, livePanel, albumPanel, photoPanel, musicPanel(), queuePanel)
   buildSession(sessionPanel)
   renderLive()
+}
+
+function loginForm(feedback) {
+  const form = element('form')
+  const email = element('input')
+  email.type = 'email'
+  email.required = true
+  email.autocomplete = 'email'
+  form.append(labelled('Email admin', email), element('button', 'Kirim tautan masuk'), feedback)
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    feedback.textContent = 'Mengirim…'
+    try {
+      await sendMagicLink(email.value)
+      feedback.textContent = 'Tautan masuk dikirim ke ' + email.value.trim() + '. Buka email di perangkat ini lalu ketuk tautannya.'
+    } catch (error) { feedback.textContent = error.message }
+  })
+  app.replaceChildren(hero('Christmas Control Room'), stack(form, element('p', 'Masuk dengan email admin yang sudah terdaftar. Tidak perlu kata sandi.', 'muted')))
 }
 
 async function act(route, body, feedback) {
@@ -777,7 +785,7 @@ function renderAlbum(panel) {
     thumb.alt = ''
     thumb.width = 64
     thumb.height = 48
-    const label = element('span', item.name + (item.failed ? ' · gagal dimuat' : ''))
+    const label = element('span', item.name + (item.failed ? ' · gagal dimuat' : item.status === 'uploading' ? ' · mengunggah' : ''))
     label.classList.toggle('failed', item.failed)
     const up = button('Naik', () => act('/api/admin/album', {action: 'move', id: item.id, dir: -1}, feedback), true)
     const down = button('Turun', () => act('/api/admin/album', {action: 'move', id: item.id, dir: 1}, feedback), true)
@@ -796,13 +804,12 @@ function renderAlbum(panel) {
     list.append(row)
   }
   const empty = element('p', 'Album kosong. Tombol mulai slideshow nonaktif sampai ada foto.', 'status')
-  const reset = button('Pulihkan foto contoh', () => act('/api/admin/album', {action: 'reset'}, feedback), true)
-  panel.replaceChildren(element('h2', '3. Album'), element('p', 'Urutan di sini adalah urutan di TV. Foto di bawah masih contoh (mock) sampai penyimpanan terhubung.', 'muted'),
-    adminState.album.length ? list : empty, reset, feedback)
+  panel.replaceChildren(element('h2', '3. Album'), element('p', 'Urutan di sini adalah urutan di TV.', 'muted'),
+    adminState.album.length ? list : empty, feedback)
 }
 
-// OM-01 interface only: per-photo status, retry, remove. Nothing is stored until BLSS-90 wires Supabase Storage.
-function uploadMock() {
+// OM-01: upload to the private event-photos bucket (HEIC converted in the browser where the browser can decode it).
+function uploadPanel() {
   const panel = element('section', '', 'panel wide')
   const input = element('input')
   input.type = 'file'
@@ -811,32 +818,33 @@ function uploadMock() {
   const list = element('ul', '', 'album-list')
   const note = status()
   const files = []
-  const allowed = /\.(jpe?g|png|webp|heic|heif)$/i
-  const run = entry => {
+  const run = async entry => {
     entry.state = 'mengunggah'
+    entry.reason = ''
     render()
-    setTimeout(() => {
-      if (!allowed.test(entry.file.name)) { entry.state = 'gagal'; entry.reason = 'Format tidak didukung' }
-      else if (entry.file.size > 8 * 1024 * 1024) { entry.state = 'gagal'; entry.reason = 'Lebih dari 8 MB' }
-      else entry.state = /\.hei[cf]$/i.test(entry.file.name) ? 'berhasil (HEIC akan dikonversi saat tersambung)' : 'berhasil'
-      render()
-    }, 700)
+    try { await uploadPhoto(entry.file); entry.state = 'berhasil' } catch (error) { entry.state = 'gagal'; entry.reason = error.message }
+    render()
+    if (entry.state === 'berhasil') {
+      try { adminState = await api('/api/admin/state'); renderLive() } catch { /* the poll catches up */ }
+    }
   }
   function render() {
     list.replaceChildren(...files.map(entry => {
       const row = element('li', '', 'album-row')
       row.append(element('span', entry.file.name + ' — ' + entry.state + (entry.reason ? ': ' + entry.reason : '')))
       if (entry.state === 'gagal') row.append(button('Coba lagi', () => run(entry), true))
-      row.append(button('Hapus', () => { files.splice(files.indexOf(entry), 1); render() }, true))
+      row.append(button('Tutup', () => { files.splice(files.indexOf(entry), 1); render() }, true))
       return row
     }))
-    note.textContent = files.length ? files.filter(e => e.state.startsWith('berhasil')).length + ' dari ' + files.length + ' foto siap (simulasi).' : ''
+    note.textContent = files.length ? files.filter(e => e.state === 'berhasil').length + ' dari ' + files.length + ' foto terunggah.' : ''
   }
-  input.addEventListener('change', () => {
-    for (const file of input.files) { const entry = {file, state: 'menunggu'}; files.push(entry); run(entry) }
+  input.addEventListener('change', async () => {
+    const batch = [...input.files].map(file => ({file, state: 'menunggu'}))
     input.value = ''
+    files.push(...batch)
+    for (const entry of batch) await run(entry) // one at a time keeps phones and slow networks steady
   })
-  panel.append(element('h2', '4. Unggah foto'), element('p', 'Tampilan antarmuka dengan data simulasi. Foto belum disimpan atau tayang di TV; penyambungan ke penyimpanan dikerjakan di BLSS-90. JPEG, PNG, WebP, HEIC, HEIF; maksimal 8 MB per foto.', 'muted'),
+  panel.append(element('h2', '4. Unggah foto'), element('p', 'JPEG, PNG, WebP, atau HEIC (HEIC hanya bisa dikonversi di browser yang bisa membukanya, misalnya Safari); maksimal 15 MB per foto. Foto yang gagal bisa dicoba lagi tanpa memilih ulang.', 'muted'),
     labelled('Pilih beberapa foto', input), list, note)
   return panel
 }
@@ -846,21 +854,25 @@ function musicPanel() {
   const feedback = status()
   const input = element('input')
   input.type = 'file'
-  input.accept = 'audio/*'
-  const preview = element('audio')
-  preview.controls = true
-  preview.hidden = true
+  input.accept = 'audio/mpeg,audio/mp4,audio/ogg,audio/wav'
   const name = element('p', 'Lagu: ' + adminState.music.name, 'status')
-  input.addEventListener('change', () => {
+  input.addEventListener('change', async () => {
     const file = input.files[0]
+    input.value = ''
     if (!file) return
-    preview.src = URL.createObjectURL(file)
-    preview.hidden = false
-    name.textContent = 'Lagu (simulasi, hanya pratinjau di sini): ' + file.name
+    feedback.textContent = 'Mengunggah…'
+    try {
+      await uploadMusic(file)
+      adminState = await api('/api/admin/state')
+      name.textContent = 'Lagu: ' + adminState.music.name
+      feedback.textContent = 'Lagu tersimpan.'
+    } catch (error) { feedback.textContent = error.message }
   })
   const actions = element('div', '', 'actions left')
-  actions.append(button('Putar di TV', () => act('/api/admin/music', {playing: true}, feedback)), button('Jeda musik', () => act('/api/admin/music', {playing: false}, feedback), true))
-  panel.append(element('h2', '5. Musik latar (opsional)'), element('p', 'Musik hanya berbunyi saat Our Memories aktif. Jika browser TV memblokir suara, TV menampilkan tombol “Aktifkan suara”. Slideshow tetap berjalan jika audio gagal.', 'muted'), name, labelled('Ganti lagu (simulasi)', input), preview, actions, feedback)
+  const play = button('Putar di TV', () => act('/api/admin/music', {playing: true}, feedback))
+  play.disabled = !adminState.music.has
+  actions.append(play, button('Jeda musik', () => act('/api/admin/music', {playing: false}, feedback), true))
+  panel.append(element('h2', '5. Musik latar (opsional)'), element('p', 'Musik hanya berbunyi saat Our Memories aktif. Jika browser TV memblokir suara, TV menampilkan tombol “Aktifkan suara”. Slideshow tetap berjalan jika audio gagal.', 'muted'), name, labelled('Ganti lagu (MP3, M4A, OGG, WAV; maks. 20 MB)', input), actions, feedback)
   return panel
 }
 
@@ -926,7 +938,7 @@ async function refresh() {
   try {
     if (role === 'admin') {
       if (adminState) {
-        const next = await api('/api/admin/state')
+        const next = await headRevision() === adminState.revision ? adminState : await api('/api/admin/state')
         if (next.revision !== adminState.revision) {
           adminState = next
           if (!app.contains(document.activeElement) || !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) renderLive()
@@ -948,7 +960,8 @@ async function refresh() {
     if (role === 'display') connection.textContent = connected === false ? 'Terhubung kembali.' : 'Terhubung'
     else if (connected === false) connection.textContent = 'Terhubung kembali.'
     connected = true
-  } catch {
+  } catch (error) {
+    if (role === 'admin' && error.status === 401) { adminState = undefined; signOut(); admin() }
     if (connected !== false) connection.textContent = role === 'display'
       ? 'Koneksi terputus. Layar menampilkan tampilan terakhir dan mencoba menyambung kembali…'
       : 'Koneksi terputus. Mencoba menyambung kembali…'
