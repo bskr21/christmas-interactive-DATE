@@ -1,0 +1,22 @@
+:root {
+  --pine: #0b281e;
+  --forest: #1d4935;
+  --panel: #102d24;
+  --night: #091610;
+  --gold: #ddb66c;
+  --cream: #f6ecd8;
+  --muted: #d5caaf;
+  --red: #922f38;
+  --ink: #212b24;
+  --paper: #f6ecd8;
+  --line: #877044;
+  --error: #ffb5b3;
+  --display: Georgia, "Times New Roman", serif;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 1rem;
+  --space-1: .5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --tap: 2.75rem;
+}
