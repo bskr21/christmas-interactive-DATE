@@ -188,3 +188,33 @@ body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memori
 .memories-tv .album{width:min(100%,60rem)}
 .memories-tv .slide-frame{height:clamp(10rem,50vh,40rem)}
 .memories-tv .top nav{display:none}
+
+/* M1: borderless photos wrapped in a slowly pulsing glow that follows each photo's own size */
+.memories-tv .slide-frame{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.memories-tv .slide{display:grid;place-items:center}
+.memories-tv .slide-blur{display:none}
+.memories-tv .slide-photo{width:auto;height:auto;max-width:calc(100% - 2rem);max-height:calc(100% - 2rem);border-radius:.5rem;animation:photo-glow 6s ease-in-out infinite alternate}
+@keyframes photo-glow{
+  from{box-shadow:0 0 18px 4px #ffe9a866,0 0 48px 10px #ffd16038,0 0 90px 24px #ffd16018}
+  to{box-shadow:0 0 28px 8px #ffe9a8a6,0 0 72px 20px #ffd16060,0 0 130px 42px #ffd16030}
+}
+/* M1: soft glints in the artwork twinkle and drift slowly */
+body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{display:block;content:'';position:fixed;inset:0;z-index:0;pointer-events:none;filter:none;opacity:.5;
+  background:
+    radial-gradient(circle at 12% 38%,#ffd98a55 0 1.6vmin,transparent 2.6vmin),
+    radial-gradient(circle at 88% 30%,#ffe9a84d 0 2.2vmin,transparent 3.6vmin),
+    radial-gradient(circle at 24% 72%,#ffd98a40 0 1.8vmin,transparent 3vmin),
+    radial-gradient(circle at 76% 64%,#fff2c840 0 1.4vmin,transparent 2.4vmin),
+    radial-gradient(circle at 58% 84%,#ffd98a40 0 2vmin,transparent 3.2vmin);
+  animation:glint-a 9s ease-in-out infinite alternate}
+body.memories-tv[data-scene=memories]::after{
+  background:
+    radial-gradient(circle at 36% 22%,#ffe9a84d 0 1.2vmin,transparent 2.2vmin),
+    radial-gradient(circle at 66% 46%,#ffd98a40 0 2.4vmin,transparent 3.8vmin),
+    radial-gradient(circle at 6% 58%,#fff2c84d 0 1.5vmin,transparent 2.5vmin),
+    radial-gradient(circle at 94% 80%,#ffd98a40 0 1.7vmin,transparent 2.9vmin),
+    radial-gradient(circle at 44% 56%,#ffe9a833 0 1.3vmin,transparent 2.3vmin);
+  animation:glint-b 13s ease-in-out -4s infinite alternate}
+@keyframes glint-a{0%{opacity:.15;transform:translate3d(0,0,0)}50%{opacity:.7}100%{opacity:.25;transform:translate3d(1.2vmin,-1.6vmin,0)}}
+@keyframes glint-b{0%{opacity:.6;transform:translate3d(0,0,0)}50%{opacity:.15}100%{opacity:.55;transform:translate3d(-1.4vmin,1.2vmin,0)}}
+@media(prefers-reduced-motion:reduce){.memories-tv .slide-photo,body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{animation:none!important}}
