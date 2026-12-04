@@ -61,3 +61,15 @@ Admin-only writes (same RLS policy + column-level `UPDATE` grant); anon read-onl
 | `music_playing` | `boolean not null default false` | Whether TV should play `background_music`. |
 
 `prompts`: seeded as one row per `activity` (`sharing`, `gratitude`) for the event; the admin edits `text` via UPDATE. The schema does not enforce one-per-activity (extra rows are allowed, ordered by `sort_order`); the FE should use the lowest `sort_order` row per activity and `active_prompt_id` to pick the current one.
+
+## Admin: hapus jawaban Sharing / Gratitude (BLSS-107, migration `20261205100000_admin_delete_entry.sql`)
+`POST {SUPABASE_URL}/rest/v1/rpc/admin_delete_entry` — supabase-js: `supabase.rpc('admin_delete_entry', { p_id: submissionId })`. Header: `Authorization: Bearer <admin session JWT>`. Hanya `authenticated` + admin; `anon` ditolak.
+
+| Hasil | HTTP | Body |
+|---|---|---|
+| Berhasil | 200 | `{ "id": uuid, "kind": "sharing"\|"gratitude", "deleted": true }` |
+| Bukan admin (login non-admin) | 403 | `error.message = 'not_authorized'` (code 42501) |
+| Tanpa login (anon) | 401/403 | `permission denied for function admin_delete_entry` |
+| id tidak ada / sudah dihapus / bukan sharing|gratitude | 404 | `error.message = 'not_found'` (code PT404) |
+
+Efek: baris `submissions` dihapus; ornamen Gratitude Tree & `submission_keys` ikut terhapus (cascade); `event_state.revision` naik sehingga TV/HP refetch (hapus langsung via `DELETE` tabel tidak menaikkan revision — gunakan RPC ini). Operasi idempoten secara efek: panggilan kedua → 404.

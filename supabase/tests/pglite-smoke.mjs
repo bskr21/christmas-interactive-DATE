@@ -54,3 +54,15 @@ log('ornaments after hide', await as('anon','',`select count(*) from public.orna
 log('photos anon', await as('anon','',`select count(*) from public.photos`));
 log('storage anon', await as('anon','',`select count(*) from storage.objects`));
 log('revision', (await db.query(`select revision from public.event_state`)).rows);
+// BLSS-107 admin_delete_entry
+{
+  const sid=(await db.query(`select id from public.submissions where kind='gratitude'`)).rows[0].id;
+  await as('authenticated',admin,`update public.submissions set status='shown' where id='${sid}'`);
+  const rev0=(await db.query(`select revision from public.event_state`)).rows[0].revision;
+  log('del anon (denied)', await as('anon','',`select public.admin_delete_entry('${sid}')`));
+  log('del non-admin (denied)', await as('authenticated','99999999-9999-4999-8999-999999999999',`select public.admin_delete_entry('${sid}')`));
+  log('del admin', await as('authenticated',admin,`select public.admin_delete_entry('${sid}')`));
+  log('del again (not_found)', await as('authenticated',admin,`select public.admin_delete_entry('${sid}')`));
+  log('ornament cascaded', (await db.query(`select count(*) from public.ornaments where submission_id='${sid}'`)).rows);
+  log('revision bumped', (await db.query(`select revision > ${rev0} as bumped from public.event_state`)).rows);
+}
