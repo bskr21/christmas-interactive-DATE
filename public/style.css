@@ -356,7 +356,7 @@ body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memori
     radial-gradient(circle at 24% 72%,#ffd98a40 0 1.8vmin,transparent 3vmin),
     radial-gradient(circle at 76% 64%,#fff2c840 0 1.4vmin,transparent 2.4vmin),
     radial-gradient(circle at 58% 84%,#ffd98a40 0 2vmin,transparent 3.2vmin);
-  animation:glint-a 9s ease-in-out infinite alternate}
+  animation:glint-a 4.5s ease-in-out infinite alternate}
 body.memories-tv[data-scene=memories]::after{
   background:
     radial-gradient(circle at 36% 22%,#ffe9a84d 0 1.2vmin,transparent 2.2vmin),
@@ -364,7 +364,7 @@ body.memories-tv[data-scene=memories]::after{
     radial-gradient(circle at 6% 58%,#fff2c84d 0 1.5vmin,transparent 2.5vmin),
     radial-gradient(circle at 94% 80%,#ffd98a40 0 1.7vmin,transparent 2.9vmin),
     radial-gradient(circle at 44% 56%,#ffe9a833 0 1.3vmin,transparent 2.3vmin);
-  animation:glint-b 13s ease-in-out -4s infinite alternate}
+  animation:glint-b 6.5s ease-in-out -2s infinite alternate}
 @keyframes glint-a{0%{opacity:.15;transform:translate3d(0,0,0)}50%{opacity:.7}100%{opacity:.25;transform:translate3d(1.2vmin,-1.6vmin,0)}}
 @keyframes glint-b{0%{opacity:.6;transform:translate3d(0,0,0)}50%{opacity:.15}100%{opacity:.55;transform:translate3d(-1.4vmin,1.2vmin,0)}}
 @media(prefers-reduced-motion:reduce){.memories-tv .slide-blur,body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{animation:none!important}}
@@ -385,3 +385,24 @@ body.memories-tv[data-scene=memories]::after{
 .memories-tv .slide.on{z-index:2;transition:opacity 1.2s ease}
 .memories-tv .slide:not(.on){z-index:1;transition:opacity .9s ease .5s}
 @media(prefers-reduced-motion:reduce){.memories-tv .slide.on,.memories-tv .slide:not(.on){transition:none}}
+
+/* Small twinkling orbs behind Christmas Sharing and Gratitude Tree (same glints as Our Memories) */
+.orbs{display:none}
+body.sharing-scene .orbs{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
+.orbs::before,.orbs::after{content:'';position:absolute;inset:0;opacity:.5}
+.orbs::before{background:
+    radial-gradient(circle at 10% 30%,#ffd98a55 0 .9vmin,transparent 1.8vmin),
+    radial-gradient(circle at 90% 22%,#ffe9a84d 0 1.2vmin,transparent 2.2vmin),
+    radial-gradient(circle at 18% 78%,#ffd98a40 0 1vmin,transparent 2vmin),
+    radial-gradient(circle at 82% 70%,#fff2c840 0 .8vmin,transparent 1.6vmin),
+    radial-gradient(circle at 56% 90%,#ffd98a40 0 1vmin,transparent 2vmin);
+  animation:glint-a 4.5s ease-in-out infinite alternate}
+.orbs::after{background:
+    radial-gradient(circle at 34% 12%,#ffe9a84d 0 .7vmin,transparent 1.6vmin),
+    radial-gradient(circle at 70% 40%,#ffd98a40 0 1.2vmin,transparent 2.2vmin),
+    radial-gradient(circle at 4% 56%,#fff2c84d 0 .9vmin,transparent 1.8vmin),
+    radial-gradient(circle at 96% 86%,#ffd98a40 0 1vmin,transparent 2vmin),
+    radial-gradient(circle at 42% 62%,#ffe9a833 0 .8vmin,transparent 1.7vmin);
+  animation:glint-b 6.5s ease-in-out -2s infinite alternate}
+@media(prefers-reduced-motion:reduce){.orbs::before,.orbs::after{animation:none}}
+button.danger{border-color:#ff8a94;color:#ffd6da}button.danger:hover:not(:disabled){background:#ff4d5e55}

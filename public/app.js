@@ -80,6 +80,7 @@ function homeLink(label = 'Kembali ke beranda') {
 const artScene = activity => {
   document.body.classList.toggle('sharing-scene', activity === 'sharing' || activity === 'gratitude')
   document.body.classList.toggle('gratitude-scene', activity === 'gratitude')
+  if (!document.querySelector('.orbs')) { const orbs = element('div', '', 'orbs'); orbs.setAttribute('aria-hidden', 'true'); document.body.prepend(orbs) }
 }
 function status() {
   const el = element('p', '', 'status')
@@ -961,6 +962,8 @@ function queueSection(activity, number) {
     actions.append(show)
     if (item.status !== 'skipped' && item.status !== 'hidden') actions.append(button('Lewati', () => act('/api/admin/moderation', {id: item.id, status: 'skipped'}, feedback), true))
     if (item.status !== 'hidden') actions.append(button('Sembunyikan', () => act('/api/admin/moderation', {id: item.id, status: 'hidden'}, feedback), true))
+    actions.append(button('Hapus', () => { if (confirm('Hapus permanen kiriman dari ' + anonim(item.name) + '? Tindakan ini tidak bisa dibatalkan.')) act('/api/admin/submission-delete', {id: item.id}, feedback) }, true))
+    actions.lastChild.classList.add('danger')
     for (const b of actions.children) b.setAttribute('aria-label', b.textContent + ' — ' + anonim(item.name) + ': ' + item.message.slice(0, 40))
     entry.append(actions)
     list.append(entry)
