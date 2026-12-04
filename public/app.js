@@ -552,11 +552,9 @@ function participant(viewIndex) {
   artScene(current.activity)
   scene('hearth')
   const info = activities[current.activity]
+  // Our Memories is TV-only: the phone page just waits while it runs.
   if (!info || current.activity === 'memories') {
-    const message = current.activity === 'memories'
-      ? stack(element('h2', 'Lihat ke layar TV'), element('p', 'Slideshow sedang berjalan di layar TV. Tidak ada yang perlu dikirim sekarang. Halaman ini akan berganti otomatis saat sesi berikutnya dibuka.'))
-      : stack(element('h2', 'Menunggu sesi dimulai'), element('p', 'Halaman ini akan mengikuti sesi yang dibuka host. Tidak perlu memuat ulang.'))
-    app.replaceChildren(hero(info ? info.title : 'Selamat datang!', info ? 'Kenangan kita bersama.' : ''), message)
+    app.replaceChildren(hero('Selamat datang!', ''), stack(element('h2', 'Menunggu sesi dimulai'), element('p', 'Halaman ini akan mengikuti sesi yang dibuka host. Tidak perlu memuat ulang.')))
     return
   }
   const snapshot = current
