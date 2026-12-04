@@ -161,6 +161,49 @@ function startSnow(canvas) {
   requestAnimationFrame(frame)
 }
 
+// ---------- gundukan salju ----------
+const driftShapes = [
+  "M0 60C0 44 8 38 26 35C42 33 52 22 78 20C98 18 112 26 128 18C146 8 172 6 196 14C214 20 230 12 252 10C278 8 292 20 312 22C336 24 350 16 366 28C382 36 400 40 400 60Z",
+  "M0 60C6 46 24 42 44 36C70 30 90 14 128 12C170 10 188 20 220 18C256 16 276 30 310 34C346 38 388 44 400 60Z",
+  "M0 60C0 50 14 40 34 38C60 36 70 26 96 22C124 18 140 30 170 24C196 18 214 6 246 8C282 10 300 28 330 30C362 32 396 42 400 60Z"
+]
+const driftImage = shape => {
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff'/><stop offset='.55' stop-color='#f1f6fc'/><stop offset='1' stop-color='#cfdcec'/></linearGradient></defs><path fill='url(#g)' d='" + shape + "'/></svg>"
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '")'
+}
+// pos: posisi kiri (%), w: lebar (%), h: tinggi maksimum (rem), at: detik mulai muncul, over: detik sampai penuh
+const driftPlan = [
+  [{pos: 27, w: 46, h: 2.7, at: 0, over: 110, shape: 0}, {pos: -3, w: 24, h: 1.3, at: 15, over: 80, shape: 2}, {pos: 80, w: 17, h: .9, at: 50, over: 70, shape: 1}],
+  [{pos: 62, w: 42, h: 2.5, at: 0, over: 120, shape: 1}, {pos: 33, w: 22, h: 1.1, at: 8, over: 60, shape: 0}, {pos: -2, w: 14, h: .8, at: 65, over: 60, shape: 2}],
+  [{pos: 10, w: 34, h: 1.9, at: 0, over: 100, shape: 2}, {pos: 72, w: 31, h: 2.3, at: 22, over: 100, shape: 0}, {pos: 46, w: 16, h: .8, at: 75, over: 60, shape: 1}],
+  [{pos: 8, w: 52, h: 2.9, at: 0, over: 120, shape: 0}, {pos: 78, w: 25, h: 1.6, at: 10, over: 90, shape: 2}, {pos: 60, w: 14, h: .8, at: 55, over: 60, shape: 1}]
+]
+function buildDrifts(targets) {
+  if (matchMedia('(max-width:640px)').matches) return
+  const piles = []
+  targets.forEach((target, index) => {
+    const layer = element('div', '', 'drift-layer')
+    for (const plan of driftPlan[index % driftPlan.length]) {
+      const pile = element('span', '', 'pile')
+      pile.style.cssText = 'left:' + plan.pos + '%;width:' + plan.w + '%;height:' + (plan.h * 1.3).toFixed(2) + 'rem;background-image:' + driftImage(driftShapes[plan.shape])
+      layer.append(pile)
+      piles.push({pile, plan})
+    }
+    target.append(layer)
+  })
+  const start = Date.now()
+  const update = () => {
+    if (!piles[0].pile.isConnected) return clearInterval(timer)
+    const seconds = reduceMotion.matches ? 9999 : (Date.now() - start) / 1000
+    for (const {pile, plan} of piles) {
+      const t = Math.min(Math.max((seconds - plan.at) / plan.over, 0), 1)
+      pile.style.setProperty('--g', seconds < plan.at ? 0 : (.3 + .7 * (1 - (1 - t) ** 2)).toFixed(3))
+    }
+  }
+  const timer = setInterval(update, 1000)
+  setTimeout(update, 400)
+}
+
 // ---------- home ----------
 function home() {
   scene('cabin')
@@ -180,6 +223,7 @@ function home() {
   snow.setAttribute('aria-hidden', 'true')
   app.replaceChildren(hero('Merry Christmas!', '', true), cards, snow)
   startSnow(snow)
+  buildDrifts([...cards.children, app.querySelector('.hero h1')].filter(Boolean))
 }
 
 // ---------- TV ----------
