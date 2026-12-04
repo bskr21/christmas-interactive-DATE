@@ -33,7 +33,7 @@ test('HP, host and TV converge on persisted, moderated event state', async t => 
   }
   const state = async () => (await request('/api/state')).json()
   const inbox = async () => (await request('/api/admin/state',{admin:true})).json()
-  for (const path of ['/', '/join', '/display', '/admin', '/app.js', '/style.css', '/cabin-left.webp']) {
+  for (const path of ['/', '/join', '/display', '/admin', '/app.js', '/style.css', '/cabin-left.webp', '/hearth.webp', '/tree.webp', '/memories-demo.webp']) {
     assert.equal((await request(path)).status,200)
   }
   const qr = await request('/api/qr?url=http%3A%2F%2F192.168.1.10%3A3000%2Fjoin')
@@ -49,7 +49,10 @@ test('HP, host and TV converge on persisted, moderated event state', async t => 
   assert.equal((await inbox()).responses.length,1)
   assert.deepEqual((await state()).messages,[])
   await post('/api/admin/moderation',{id:story.id,approved:true})
+  assert.deepEqual((await state()).messages,[])
+  await post('/api/admin/spotlight',{story:story.id})
   assert.equal((await state()).messages[0].message,story.message)
+  assert.equal((await state()).story.page,0)
   await post('/api/admin/moderation',{id:story.id,approved:false})
   assert.deepEqual((await state()).messages,[])
   await post('/api/admin/activity',{activity:'gratitude',prompt:'Ucapan syukur?'})
@@ -70,4 +73,9 @@ test('HP, host and TV converge on persisted, moderated event state', async t => 
   await start()
   assert.equal((await inbox()).responses.length,4)
   assert.deepEqual((await state()).messages.map(message => message.id),[sharedPrayer.id])
+  await post('/api/admin/activity',{activity:'memories'})
+  const memories = await state()
+  assert.equal(memories.activity,'memories')
+  assert.equal(memories.prompt,'')
+  await post('/api/admin/activity',{activity:'quiz',prompt:'x'},400)
 })
