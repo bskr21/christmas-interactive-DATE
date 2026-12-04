@@ -228,7 +228,7 @@ function home() {
   const cards = element('div', '', 'cards')
   for (const info of Object.values(activities)) {
     const card = element('a', '', 'card')
-    card.href = '/join'
+    card.href = info === activities.memories ? '/display' : '/join' // Our Memories is TV-only
     const symbol = element('span', info.icon, 'card-icon')
     symbol.setAttribute('aria-hidden', 'true')
     const arrow = element('i', '→', 'card-arrow')
