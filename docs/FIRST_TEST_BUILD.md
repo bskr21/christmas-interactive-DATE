@@ -29,7 +29,7 @@ Satu proses Node.js menyimpan status acara dan kiriman di `.event-data/event.jso
 ## Menjalankan Our Memories
 
 1. Di Admin, cari **Album Our Memories**. Pilih beberapa foto JPG, PNG, WebP, atau HEIC, lalu klik **Unggah foto**. Album menampung maksimal 40 foto, masing-masing sampai 8 MB. Server menyimpan salinan HEIC sebagai JPEG untuk slideshow dan mempertahankan nama aslinya di daftar Admin.
-2. Pilih **Our Memories** di menu **Sesi**, lalu klik **Terapkan ke HP dan TV**. TV menampilkan foto sesuai urutan unggah dan berganti setiap 6 detik. HP menampilkan info bahwa slideshow sedang berjalan di TV.
+2. Pilih **Our Memories** di menu **Sesi**, lalu klik **Terapkan ke HP dan TV**. TV menampilkan foto utuh dengan latar blur dari foto yang sama. Setiap 6 detik, foto berikutnya muncul di atas foto sebelumnya dengan transisi sekitar 0,8 detik. HP menampilkan info bahwa slideshow sedang berjalan di TV.
 3. Ganti sesi dari Admin untuk mengakhiri slideshow. Foto dan kiriman tersimpan dalam folder `.event-data`. Saat mengganti versi build di folder proyek yang sama, pertahankan folder tersebut.
 
 ## Skenario rehearsal pertama
