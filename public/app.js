@@ -55,7 +55,11 @@ function homeLink() {
   el.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>'
   return el
 }
-const sharingScene = on => document.body.classList.toggle('sharing-scene', on)
+// Artwork scenes (Christmas Sharing + Gratitude Tree): shared background, glass boxes, no top bar
+const artScene = activity => {
+  document.body.classList.toggle('sharing-scene', activity === 'sharing' || activity === 'gratitude')
+  document.body.classList.toggle('gratitude-scene', activity === 'gratitude')
+}
 function status() {
   const el = element('p', '', 'status')
   el.setAttribute('role', 'status')
@@ -240,8 +244,8 @@ function display() {
   shownSlide = undefined
   const info = activities[current.activity]
   scene(!info ? 'cabin' : 'hearth')
-  const sharing = current.activity === 'sharing'
-  sharingScene(sharing)
+  const sharing = current.activity === 'sharing' || current.activity === 'gratitude'
+  artScene(current.activity)
   const controls = element('div', '', 'actions')
   if (!sharing) controls.append(button('Layar penuh', async () => {
     try {
@@ -535,7 +539,7 @@ function sentView(info, snapshot, sent, history, viewIndex) {
 }
 function participant(viewIndex) {
   participantUi = undefined
-  sharingScene(current.activity === 'sharing')
+  artScene(current.activity)
   scene('hearth')
   const info = activities[current.activity]
   if (!info || current.activity === 'memories') {
