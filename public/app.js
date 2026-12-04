@@ -123,7 +123,10 @@ function home() {
     card.append(symbol, element('strong', info.title), arrow)
     cards.append(card)
   }
-  app.replaceChildren(hero('Merry Christmas!', '', true), cards)
+  const snow = element('div', '', 'snowfall')
+  snow.setAttribute('aria-hidden', 'true')
+  snow.append(element('i', '', 'flakes f1'), element('i', '', 'flakes f2'), element('i', '', 'flakes f3'))
+  app.replaceChildren(hero('Merry Christmas!', '', true), cards, snow)
 }
 
 // ---------- TV ----------

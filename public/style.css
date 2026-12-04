@@ -208,3 +208,23 @@ body.is-home .card-arrow{border-color:#fff9;background:#ffffff1f;transition:tran
 @media(max-width:640px){body.is-home .card{grid-template-areas:"i t a"}}
 @media(hover:none){body.is-home a.card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){body.is-home .card,body.is-home .card::before,body.is-home .card-icon{transition:none}body.is-home a.card:hover,body.is-home a.card:focus-visible{transform:none}}
+
+/* Home: salju turun pelan + salju menumpuk di atas kartu */
+body.is-home::before{display:none}
+.snowfall{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.flakes{position:absolute;left:0;right:0;top:-400px;height:calc(100% + 400px);opacity:.9;will-change:transform;animation:snowfall 22s linear infinite}
+.f1{background:radial-gradient(circle at 8% 12%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 30% 70%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 55% 30%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 78% 85%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 92% 45%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 18% 48%,#fff 3px,#fff0 4.5px),radial-gradient(circle at 66% 6%,#fff 3px,#fff0 4.5px);background-size:400px 400px;filter:blur(.4px)}
+.f2{background:radial-gradient(circle at 14% 30%,#fff 2px,#fff0 3.5px),radial-gradient(circle at 40% 8%,#fff 2px,#fff0 3.5px),radial-gradient(circle at 62% 60%,#fff 2px,#fff0 3.5px),radial-gradient(circle at 85% 22%,#fff 2px,#fff0 3.5px),radial-gradient(circle at 24% 88%,#fff 2px,#fff0 3.5px),radial-gradient(circle at 73% 40%,#fff 2px,#fff0 3.5px);background-size:300px 300px;animation-duration:16s;opacity:.75}
+.f3{background:radial-gradient(circle at 20% 20%,#fff 1.5px,#fff0 3.0px),radial-gradient(circle at 48% 55%,#fff 1.5px,#fff0 3.0px),radial-gradient(circle at 70% 12%,#fff 1.5px,#fff0 3.0px),radial-gradient(circle at 90% 70%,#fff 1.5px,#fff0 3.0px),radial-gradient(circle at 35% 92%,#fff 1.5px,#fff0 3.0px);background-size:200px 200px;animation-duration:11s;opacity:.6}
+@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(-30px,400px,0)}}
+.f2{animation-name:snowfall2}.f3{animation-name:snowfall3}
+@keyframes snowfall2{from{transform:translate3d(0,0,0)}to{transform:translate3d(20px,300px,0)}}
+@keyframes snowfall3{from{transform:translate3d(0,0,0)}to{transform:translate3d(-15px,200px,0)}}
+body.is-home .card{overflow:visible}
+body.is-home .card::before{border-radius:inherit}
+body.is-home .card::after,body.is-home .hero h1::after{content:"";position:absolute;left:7%;right:7%;top:-.5rem;height:1.2rem;z-index:2;pointer-events:none;border-radius:1rem 1rem .5rem .5rem;
+background:radial-gradient(circle at 14% 100%,#fff 0 .7rem,#fff0 .72rem),radial-gradient(circle at 38% 100%,#fff 0 .85rem,#fff0 .87rem),radial-gradient(circle at 63% 100%,#fff 0 .75rem,#fff0 .77rem),radial-gradient(circle at 88% 100%,#fff 0 .65rem,#fff0 .67rem),linear-gradient(#fff,#e4eef8);
+background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px #0005);transform-origin:50% 100%;animation:capin .9s .5s cubic-bezier(.2,.8,.2,1) both}
+body.is-home .hero h1{position:relative}
+@keyframes capin{from{transform:scaleY(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.flakes{animation:none!important}body.is-home .card::after,body.is-home .hero h1::after{animation:none}}
