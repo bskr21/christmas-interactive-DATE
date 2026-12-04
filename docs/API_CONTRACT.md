@@ -7,7 +7,7 @@ Single event, id `00000000-0000-4000-8000-000000000001`.
 ## Tables (RLS on everywhere)
 | Table | anon (TV/phone) | admin |
 |---|---|---|
-| `event_state` (1 row) | select | update `active_activity` (`home|memories|sharing|gratitude`), `submissions_open`, `moderation_required` (default true), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index` |
+| `event_state` (1 row) | select | update `active_activity` (`home|memories|sharing|gratitude`), `submissions_open`, `moderation_required` (default false: kiriman langsung tayang), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index` |
 | `prompts` | select | CRUD |
 | `photos` | select `status='ready'` | CRUD (`uploading|ready|failed`) |
 | `background_music` (≤1 per event) | select | CRUD |
@@ -27,7 +27,7 @@ const { data, error } = await supabase.rpc('submit_entry', {
 })
 // data = { id, status: 'pending'|'shown', duplicate: boolean }
 ```
-Retry with the same `p_idempotency_key` returns the same row with `duplicate:true` (zero duplicates). Errors (`error.message`, HTTP 400): `submissions_closed` (closed or activity mismatch), `invalid_body`, `invalid_kind`, `invalid_prompt`, `rate_limited` (>5/min per client), `missing_keys`, `event_not_found`. Success means persisted; with moderation on, show "menunggu persetujuan host".
+Retry with the same `p_idempotency_key` returns the same row with `duplicate:true` (zero duplicates). Errors (`error.message`, HTTP 400): `submissions_closed` (closed or activity mismatch), `invalid_body`, `invalid_kind`, `invalid_prompt`, `rate_limited` (>20/min per client), `missing_keys`, `event_not_found`. Success means persisted; if `status` is `pending` (moderation on), show "menunggu persetujuan host".
 
 ## Moderation / ornaments (admin)
 `update submissions set status='shown' where id=…`. Gratitude → exactly one ornament (repeat approvals do nothing); `skipped|hidden` removes it. Ornament `ornament` ∈ `star|ball|bell|heart|candy|gift`, `pos_x/pos_y` 0..1 relative to the tree image (server-assigned, deterministic; FE may nudge to avoid overlap).
@@ -46,4 +46,7 @@ Publication includes `event_state, submissions, ornaments, photos, prompts, back
 Keyset on `(created_at desc, id desc)`: `.or('created_at.lt.T,and(created_at.eq.T,id.lt.ID)').limit(20)`; index `submissions_feed_idx`.
 
 ## Open decisions
-Retention of photos/submissions (no auto-delete implemented); moderation default (on); anonymity display; rate limit value; whether TV needs an admin-less "operator" token (currently TV = anon read-only, controls require admin login).
+Retention of photos/submissions (no auto-delete implemented); moderation default (off, per owner); anonymity display; whether TV needs an admin-less "operator" token (currently TV = anon read-only, controls require admin login).
+
+## Admin access
+Admin = Supabase Auth user whose **confirmed** email is in `public.admin_emails` (a trigger adds them to `public.admins` on sign-up/confirmation). Add more: `insert into public.admin_emails values ('lowercase@email')`.
