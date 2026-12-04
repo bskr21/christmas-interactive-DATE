@@ -22,8 +22,8 @@ const uuid = () => crypto.randomUUID()
 async function settings() {
   if (config) return config
   const response = await fetch('/api/config', {signal: AbortSignal.timeout(6000)})
-  const data = await response.json()
-  if (!response.ok || !data.url || !data.key) fail('Layanan data belum dikonfigurasi.', 503)
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok || !data.url || !data.key) fail(data.error || data.message || 'Layanan data belum dikonfigurasi.', 503)
   return config = data
 }
 

@@ -962,7 +962,11 @@ async function refresh() {
     connected = true
   } catch (error) {
     if (role === 'admin' && error.status === 401) { adminState = undefined; signOut(); admin() }
-    if (connected !== false) connection.textContent = role === 'display'
+    if (error.status === 503) {
+      connection.textContent = error.message + ' Hubungi operator: ini masalah konfigurasi, bukan koneksi internet.'
+      if (!current && role !== 'admin' && connected !== false) app.replaceChildren(hero('Layanan data belum dikonfigurasi'))
+      connected = false
+    } else if (connected !== false) connection.textContent = role === 'display'
       ? 'Koneksi terputus. Layar menampilkan tampilan terakhir dan mencoba menyambung kembali…'
       : 'Koneksi terputus. Mencoba menyambung kembali…'
     connected = false
