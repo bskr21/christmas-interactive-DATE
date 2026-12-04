@@ -24,7 +24,7 @@ const prompts = {
 const files = new Map([
   ...['/', '/join', '/display', '/admin'].map(path => [path, ['index.html', 'text/html']]),
   ['/app.js', ['app.js', 'text/javascript']],
-  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'memories-demo.webp'].map(file => ['/' + file, [file, 'image/webp']]),
+  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'memories-demo.webp', 'sharing-bg.webp'].map(file => ['/' + file, [file, 'image/webp']]),
   ['/style.css', ['style.css', 'text/css']],
   ['/mock-music.wav', ['mock-music.wav', 'audio/wav']]
 ])
@@ -84,6 +84,7 @@ export async function makeServer({directory = '.event-data', adminKey = process.
       const story = approved(state, 'sharing').find(item => item.id === state.spotlight.story)
       result.story = story ? {...view(story), page: state.spotlight.page} : null
       result.messages = story ? [view(story)] : []
+      result.stories = approved(state, 'sharing').slice(-50).map(view) // approved for TV; lets the TV browse all stories
     }
     if (activity === 'prayer') result.messages = approved(state, 'prayer').slice(-24).map(view)
     if (activity === 'gratitude') {
