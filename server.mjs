@@ -24,7 +24,7 @@ const prompts = {
 const files = new Map([
   ...['/', '/join', '/display', '/admin'].map(path => [path, ['index.html', 'text/html']]),
   ['/app.js', ['app.js', 'text/javascript']],
-  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'memories-demo.webp'].map(file => ['/' + file, [file, 'image/webp']]),
+  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'memories-demo.webp', 'sharing-bg.webp'].map(file => ['/' + file, [file, 'image/webp']]),
   ['/style.css', ['style.css', 'text/css']],
   ['/mock-music.wav', ['mock-music.wav', 'audio/wav']]
 ])

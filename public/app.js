@@ -48,6 +48,14 @@ function hero(title, subtitle, welcome = false) {
   if (subtitle) header.append(element('p', subtitle))
   return header
 }
+function homeLink() {
+  const el = element('a', '', 'home-link')
+  el.href = '/'
+  el.setAttribute('aria-label', 'Kembali ke beranda')
+  el.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>'
+  return el
+}
+const sharingScene = on => document.body.classList.toggle('sharing-scene', on)
 function status() {
   const el = element('p', '', 'status')
   el.setAttribute('role', 'status')
@@ -232,8 +240,10 @@ function display() {
   shownSlide = undefined
   const info = activities[current.activity]
   scene(!info ? 'cabin' : 'hearth')
+  const sharing = current.activity === 'sharing'
+  sharingScene(sharing)
   const controls = element('div', '', 'actions')
-  controls.append(button('Layar penuh', async () => {
+  if (!sharing) controls.append(button('Layar penuh', async () => {
     try {
       if (document.fullscreenElement) await document.exitFullscreen()
       else await document.documentElement.requestFullscreen()
@@ -249,6 +259,7 @@ function display() {
     parts.push(current.activity === 'gratitude' ? treeView() : storyView())
   }
   parts.push(joinBox(), controls)
+  if (sharing) parts.unshift(homeLink())
   app.replaceChildren(...parts)
   tvUpdate()
   if (current.activity === 'memories') slideTimer = setInterval(slideTick, 250)
@@ -431,6 +442,7 @@ function treeUpdate() {
 // ---------- participant ----------
 function participant() {
   participantUi = undefined
+  sharingScene(current.activity === 'sharing')
   scene('hearth')
   const info = activities[current.activity]
   if (!info || current.activity === 'memories') {
@@ -509,7 +521,9 @@ function participant() {
       applyOpen(current.open)
     }
   })
-  app.replaceChildren(hero(info.title), stack(element('h2', snapshot.prompt), form))
+  const parts = [hero(info.title), stack(element('h2', snapshot.prompt), form)]
+  if (snapshot.activity === 'sharing') parts.unshift(homeLink())
+  app.replaceChildren(...parts)
 }
 
 // ---------- admin ----------

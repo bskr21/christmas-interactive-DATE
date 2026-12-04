@@ -222,3 +222,44 @@ body.is-home .card::before{border-radius:inherit}
 body.is-home .hero h1{position:relative}
 }
 @media(prefers-reduced-motion:reduce){body.is-home .card::after,body.is-home .hero h1::after{animation:none}}
+
+/* ===== Christmas Sharing (S1–S5): artwork background, no top bar, glass question/answer boxes ===== */
+body.sharing-scene{--sb:#0a4a31;background:var(--sb);color:#fff8e8}
+body.sharing-scene[data-scene]{background:url('/sharing-bg.webp') center/cover no-repeat fixed,var(--sb)}
+body.sharing-scene::before,body.sharing-scene::after,body.sharing-scene .top,body.sharing-scene footer,body.sharing-scene .lights{display:none}
+body.sharing-scene .hero{margin:0}
+body.sharing-scene .hero h1{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;-webkit-text-fill-color:#fff}
+body.sharing-scene.projection .connection{display:none}
+.home-link{position:fixed;top:max(.75rem,env(safe-area-inset-top));left:max(.75rem,env(safe-area-inset-left));z-index:6;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#fff8e8;background:#ffffff1f;border:1px solid #ffffff4d;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .2s,transform .2s}
+.home-link:hover{background:#ffffff38}.home-link:active{transform:scale(.94)}
+/* glass boxes */
+body.sharing-scene .paper,body.sharing-scene .panel{background:linear-gradient(160deg,#ffffff2e,#ffffff0f);border:1px solid #ffffff47;border-radius:1.5rem;box-shadow:0 18px 50px #021a1155,inset 0 1px 0 #ffffff59;color:#fff8e8;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+body.sharing-scene .paper{margin:0 auto;text-align:center;font-weight:700;text-shadow:0 2px 12px #02261a99}
+body.sharing-scene .paper::before{content:'Pertanyaan';display:block;margin-bottom:.35rem;color:var(--gold);font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+body.sharing-scene .panel h2{font-size:clamp(1.3rem,5.5vw,1.9rem);text-shadow:0 2px 12px #02261a99}
+body.sharing-scene .panel .muted,body.sharing-scene .muted{color:#fff0d0}
+body.sharing-scene input,body.sharing-scene textarea{background:#ffffff1a;border:1px solid #ffffff59;color:#fff;border-radius:1rem}
+body.sharing-scene input::placeholder,body.sharing-scene textarea::placeholder{color:#ffffffa6}
+body.sharing-scene input:focus,body.sharing-scene textarea:focus{background:#ffffff26;border-color:var(--gold)}
+body.sharing-scene .counter.warn{color:#ffd0d4}
+body.sharing-scene .closed-note{background:#8b1d2c66;border:1px solid #ffb3b366;border-radius:1rem;padding:.6rem .9rem;color:#fff}
+body.sharing-scene .story{text-align:center;position:relative}
+body.sharing-scene .story::before{content:'Cerita pilihan host';display:block;margin-bottom:.5rem;color:var(--gold);font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+body.sharing-scene .story strong{color:var(--gold)}
+/* phone: the artwork's title sits at the top; the form starts beneath it */
+body.sharing-scene:not(.projection){min-height:100svh}
+body.sharing-scene:not(.projection)[data-scene]{background:linear-gradient(180deg,#0a4a3100 0,#0a4a3100 clamp(200px,52vw,330px),var(--sb) clamp(260px,64vw,400px)),url('/sharing-bg.webp') 50% 0/auto clamp(300px,80vw,500px) no-repeat,var(--sb)}
+body.sharing-scene:not(.projection) main{padding:clamp(130px,38vw,230px) 1rem 2rem}
+body.sharing-scene:not(.projection) .panel{width:min(100%,34rem)}
+/* TV: content sits inside the artwork's green board, no scroll */
+body.sharing-scene.projection main{padding:calc(29vh) 14vw 17vh;justify-content:flex-start;gap:1.2vh}
+body.sharing-scene.projection .paper{width:100%;padding:1.2vh 2vw;font-size:clamp(1.1rem,3.6vmin,2.4rem)}
+body.sharing-scene.projection .story{width:100%;margin:0;min-height:0;padding:1.6vh 2vw}
+body.sharing-scene.projection .story p{font-size:clamp(1.05rem,3.3vmin,2.3rem);line-height:1.35;margin:.3rem 0}
+body.sharing-scene.projection .closed-note{width:100%;text-align:center;margin:0}
+body.sharing-scene.projection .join-box{left:50%;right:auto;transform:translateX(-50%);bottom:1.2vh;padding:.3rem .8rem .3rem .3rem}
+body.sharing-scene.projection .join-box img{width:clamp(52px,9vh,80px)}
+body.sharing-scene.projection .join-address{font-size:clamp(.75rem,1.8vh,1rem)}
+body.sharing-scene.projection main{padding-bottom:17vh}
+@media(prefers-reduced-motion:reduce){.home-link{transition:none}}
+@media(prefers-reduced-transparency:reduce){body.sharing-scene .paper,body.sharing-scene .panel,.home-link{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0f5a41e6}}
