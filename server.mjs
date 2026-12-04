@@ -84,6 +84,7 @@ export async function makeServer({directory = '.event-data', adminKey = process.
       const story = approved(state, 'sharing').find(item => item.id === state.spotlight.story)
       result.story = story ? {...view(story), page: state.spotlight.page} : null
       result.messages = story ? [view(story)] : []
+      result.stories = approved(state, 'sharing').slice(-50).map(view) // approved for TV; lets the TV browse all stories
     }
     if (activity === 'prayer') result.messages = approved(state, 'prayer').slice(-24).map(view)
     if (activity === 'gratitude') {

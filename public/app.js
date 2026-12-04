@@ -366,28 +366,65 @@ audio.addEventListener('error', () => {
 })
 
 // Christmas Sharing on TV: one host-selected story, paged when long.
+let storyBrowse = {host: '', index: null}
 function storyView() {
+  const row = element('div', '', 'story-row')
+  const arrow = (label, symbol, step) => {
+    const el = button(symbol, () => storyStep(step), true)
+    el.classList.add('story-arrow')
+    el.setAttribute('aria-label', label)
+    return el
+  }
   const panel = element('article', '', 'panel screen-message story')
   panel.setAttribute('aria-live', 'polite')
-  return panel
+  row.append(arrow('Cerita sebelumnya', '‹', -1), panel, arrow('Cerita berikutnya', '›', 1))
+  return row
 }
+// One slide per page of each approved story, in order. The host's pick is the slide the TV follows until someone browses.
+function storySlides() {
+  return (current.stories || []).flatMap(story => {
+    const pages = paginate(story.message)
+    return pages.map((text, page) => ({story, text, page, pages: pages.length}))
+  })
+}
+function storyStep(step) {
+  const slides = storySlides()
+  if (!slides.length) return
+  const at = storyBrowse.index ?? Math.max(0, slides.findIndex(slide => slide.story.id === current.story?.id && slide.page === current.story?.page))
+  storyBrowse.index = (at + step + slides.length) % slides.length
+  storyUpdate()
+}
+addEventListener('keydown', event => {
+  if (role === 'display' && current?.activity === 'sharing' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    if (event.key === 'ArrowLeft') storyStep(-1)
+    else if (event.key === 'ArrowRight') storyStep(1)
+  }
+})
 function storyUpdate() {
   const panel = app.querySelector('.story')
   if (!panel) return
-  const story = current.story
-  const stamp = story ? [story.id, story.page].join() : 'empty'
+  const slides = storySlides()
+  const hostStamp = current.story ? [current.story.id, current.story.page].join() : ''
+  if (storyBrowse.host !== hostStamp) storyBrowse = {host: hostStamp, index: null} // host moved on: follow the host again
+  if (storyBrowse.index !== null && storyBrowse.index >= slides.length) storyBrowse.index = null
+  for (const arrow of app.querySelectorAll('.story-arrow')) arrow.disabled = slides.length < 2
+  const hostIndex = current.story ? slides.findIndex(slide => slide.story.id === current.story.id && slide.page === current.story.page) : -1
+  const index = storyBrowse.index ?? hostIndex
+  const slide = slides[index]
+  const stamp = slide ? [slide.story.id, slide.page, index, index === hostIndex].join() : 'empty'
   if (panel.dataset.stamp === stamp) return
   panel.dataset.stamp = stamp
-  if (!story) {
+  if (!slide) {
+    panel.dataset.label = 'Cerita pilihan host'
     panel.replaceChildren(element('p', 'Cerita pilihan host akan muncul di sini.'))
     return
   }
-  const pages = paginate(story.message)
-  const page = Math.min(story.page, pages.length - 1)
-  const text = element('p', pages[page])
-  const who = element('strong', anonim(story.name), 'status')
-  panel.replaceChildren(text, who)
-  if (pages.length > 1) panel.append(element('small', 'Halaman ' + (page + 1) + ' dari ' + pages.length, 'muted'))
+  panel.dataset.label = index === hostIndex ? 'Cerita pilihan host' : 'Cerita peserta'
+  const who = element('strong', anonim(slide.story.name), 'status')
+  panel.replaceChildren(element('p', slide.text), who)
+  const storyNo = slides.slice(0, index + 1).filter(item => item.page === 0).length
+  const total = slides.filter(item => item.page === 0).length
+  panel.append(element('small', 'Cerita ' + storyNo + ' dari ' + total + (slide.pages > 1 ? ' · Halaman ' + (slide.page + 1) + ' dari ' + slide.pages : ''), 'muted'))
 }
 
 // Gratitude Tree
@@ -440,7 +477,40 @@ function treeUpdate() {
 }
 
 // ---------- participant ----------
-function participant() {
+// Phone: arrows above the box move between questions seen in this session; earlier answers stay visible.
+function questionNav(history, index) {
+  const nav = element('nav', '', 'q-nav')
+  nav.setAttribute('aria-label', 'Pilih pertanyaan')
+  const go = (label, symbol, target) => {
+    const el = button(symbol, () => participant(target), true)
+    el.setAttribute('aria-label', label)
+    el.disabled = target < 0 || target >= history.length
+    return el
+  }
+  const where = element('span', 'Pertanyaan ' + (index + 1) + ' dari ' + history.length, 'q-pos')
+  where.setAttribute('aria-live', 'polite')
+  nav.append(go('Pertanyaan sebelumnya', '‹', index - 1), where, go('Pertanyaan berikutnya', '›', index + 1))
+  return nav
+}
+function earlierQuestion(info, prompt, history, index) {
+  const key = 'draft:' + JSON.stringify(['sharing', prompt])
+  const sent = store.read('sent:' + key, [])
+  const draft = store.read(key, {name: '', message: ''})
+  const box = stack(element('h2', prompt), element('p', 'Host sudah berganti ke pertanyaan lain. Jawaban untuk pertanyaan ini tidak bisa dikirim lagi.', 'muted'))
+  if (!sent.length && !draft.message) box.append(element('p', 'Kamu belum menjawab pertanyaan ini.', 'muted'))
+  for (const item of sent) {
+    const entry = element('div', '', 'my-answer')
+    entry.append(element('small', 'Terkirim · ' + anonim(item.name), 'muted'), element('p', item.message))
+    box.append(entry)
+  }
+  if (draft.message) {
+    const entry = element('div', '', 'my-answer draft')
+    entry.append(element('small', 'Draf, belum terkirim · ' + anonim(draft.name), 'muted'), element('p', draft.message))
+    box.append(entry)
+  }
+  app.replaceChildren(hero(info.title), questionNav(history, index), box)
+}
+function participant(viewIndex) {
   participantUi = undefined
   sharingScene(current.activity === 'sharing')
   scene('hearth')
@@ -453,6 +523,15 @@ function participant() {
     return
   }
   const snapshot = current
+  let history = []
+  if (snapshot.activity === 'sharing') {
+    history = store.read('prompts:sharing', [])
+    if (!history.includes(snapshot.prompt)) history = [...history, snapshot.prompt].slice(-20)
+    store.write('prompts:sharing', history)
+    const latest = history.indexOf(snapshot.prompt)
+    if (viewIndex !== undefined && viewIndex !== latest && history[viewIndex] !== undefined) return earlierQuestion(info, history[viewIndex], history, viewIndex)
+    viewIndex = latest
+  }
   const draftKey = 'draft:' + JSON.stringify([snapshot.activity, snapshot.prompt])
   const draft = store.read(draftKey, {name: '', message: ''})
   const form = element('form')
@@ -508,6 +587,8 @@ function participant() {
         message.value = ''
         updateCounter()
       }
+      const sentKey = 'sent:' + draftKey
+      store.write(sentKey, [...store.read(sentKey, []), {name: payload.name, message: payload.message}])
       const done = store.read('pending', {})
       delete done[serialized]
       store.write('pending', done)
@@ -522,7 +603,7 @@ function participant() {
     }
   })
   const parts = [hero(info.title), stack(element('h2', snapshot.prompt), form)]
-  if (snapshot.activity === 'sharing') parts.unshift(homeLink())
+  if (snapshot.activity === 'sharing') parts.splice(1, 0, questionNav(history, viewIndex))
   app.replaceChildren(...parts)
 }
 

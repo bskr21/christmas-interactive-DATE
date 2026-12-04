@@ -263,3 +263,33 @@ body.sharing-scene.projection .join-address{font-size:clamp(.75rem,1.8vh,1rem)}
 body.sharing-scene.projection main{padding-bottom:17vh}
 @media(prefers-reduced-motion:reduce){.home-link{transition:none}}
 @media(prefers-reduced-transparency:reduce){body.sharing-scene .paper,body.sharing-scene .panel,.home-link{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0f5a41e6}}
+
+/* TV (S1, S4): cream question box + pulsing light near the fireplace (left) and tree (right) */
+body.sharing-scene.projection .paper{background:#F7E9CF;color:#2a3a22;border:1px solid #fff8e8;text-shadow:none;box-shadow:0 14px 40px #021a1166,inset 0 1px 0 #fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.sharing-scene.projection .paper::before{color:#8a5a12}
+body.sharing-scene.projection::before,body.sharing-scene.projection::after{display:block;content:'';position:fixed;z-index:0;pointer-events:none;mix-blend-mode:screen;will-change:opacity,transform;inset:auto;animation:none;opacity:.8}
+body.sharing-scene.projection::before{left:-8vw;top:36vh;width:30vw;height:44vh;background:radial-gradient(closest-side,#ffa040e6,#ff7a2266 50%,transparent);animation:fire-glow 3.2s ease-in-out infinite alternate}
+body.sharing-scene.projection::after{left:78vw;top:0;width:32vw;height:72vh;background:radial-gradient(closest-side,#ffeaa0b3,#ffc04a4d 55%,transparent);animation:tree-glow 4.6s ease-in-out infinite alternate}
+@keyframes fire-glow{0%{opacity:.45;transform:scale(.96)}35%{opacity:.9;transform:scale(1.04)}60%{opacity:.6;transform:scale(1)}100%{opacity:1;transform:scale(1.07)}}
+@keyframes tree-glow{from{opacity:.4;transform:scale(.97)}to{opacity:.95;transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){body.sharing-scene.projection::before,body.sharing-scene.projection::after{animation:none;opacity:.6}}
+
+/* TV: arrows left/right of the story box */
+body.sharing-scene .story::before{content:attr(data-label)}
+.story-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(.4rem,1.2vw,1rem);width:100%}
+.story-row .panel{width:100%;margin:0}
+.story-arrow{width:clamp(44px,6vh,64px);min-height:clamp(44px,6vh,64px);padding:0;border-radius:50%;font-size:clamp(1.6rem,4vh,2.6rem);line-height:1;background:#ffffff26;color:#fff8e8;border:1px solid #ffffff59;box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.story-arrow:hover:not(:disabled){background:#ffffff40}
+.story-arrow:disabled{opacity:.3}
+body.sharing-scene.projection .story-row{margin:0}
+/* phone: question switcher above the box, no home button */
+.q-nav{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0 auto .25rem;width:min(100%,34rem)}
+.q-nav button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:1.7rem;line-height:1;background:#ffffff26;color:#fff8e8;border:1px solid #ffffff59;box-shadow:none}
+.q-nav button:disabled{opacity:.3}
+.q-pos{flex:1;text-align:center;font:700 .8rem system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.my-answer{margin-top:.8rem;padding:.7rem .9rem;border-radius:1rem;background:#ffffff1a;border:1px solid #ffffff33}
+.my-answer p{margin:.2rem 0 0;white-space:pre-wrap}.my-answer.draft{border-style:dashed}
+/* phone: Christmas Sharing title sits lower, closer to the question box */
+body.sharing-scene:not(.projection)[data-scene]{background:linear-gradient(180deg,var(--sb) 0,var(--sb) calc(clamp(36px,10vw,56px) - 14px),#0a4a3100 calc(clamp(36px,10vw,56px) + 26px)),linear-gradient(180deg,#0a4a3100 0,#0a4a3100 clamp(240px,62vw,380px),var(--sb) clamp(300px,74vw,450px)),url('/sharing-bg.webp') 50% clamp(36px,10vw,56px)/auto clamp(300px,80vw,500px) no-repeat,var(--sb)}
+body.sharing-scene:not(.projection) main{padding-top:clamp(130px,38vw,230px)}
+@media(prefers-reduced-motion:reduce){.story-arrow,.q-nav button{transition:none}}
