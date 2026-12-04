@@ -1,0 +1,21 @@
+-- Split admin 'for all' policies per action to avoid multiple permissive SELECT policies (advisor 0006).
+drop policy events_admin on public.events;
+create policy events_admin_insert on public.events for insert to authenticated with check ((select private.is_admin()));
+create policy events_admin_update on public.events for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy events_admin_delete on public.events for delete to authenticated using ((select private.is_admin()));
+drop policy prompts_admin on public.prompts;
+create policy prompts_admin_insert on public.prompts for insert to authenticated with check ((select private.is_admin()));
+create policy prompts_admin_update on public.prompts for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy prompts_admin_delete on public.prompts for delete to authenticated using ((select private.is_admin()));
+drop policy event_state_admin on public.event_state;
+create policy event_state_admin_insert on public.event_state for insert to authenticated with check ((select private.is_admin()));
+create policy event_state_admin_update on public.event_state for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy event_state_admin_delete on public.event_state for delete to authenticated using ((select private.is_admin()));
+drop policy music_admin on public.background_music;
+create policy music_admin_insert on public.background_music for insert to authenticated with check ((select private.is_admin()));
+create policy music_admin_update on public.background_music for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy music_admin_delete on public.background_music for delete to authenticated using ((select private.is_admin()));
+drop policy photos_admin on public.photos;
+create policy photos_admin_insert on public.photos for insert to authenticated with check ((select private.is_admin()));
+create policy photos_admin_update on public.photos for update to authenticated using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy photos_admin_delete on public.photos for delete to authenticated using ((select private.is_admin()));
