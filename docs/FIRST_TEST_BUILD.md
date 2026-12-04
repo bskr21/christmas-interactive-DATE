@@ -12,7 +12,9 @@ npm test
 NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key> npm start
 ```
 
-Di Vercel, variabel `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` harus aktif untuk Production dan Preview. Buka `/display` di TV, `/join` di HP, dan `/admin` untuk host.
+Di Vercel, variabel `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` harus aktif untuk Production dan Preview. Buka `/` di TV (beranda; navigasi dengan mouse ke Our Memories, Christmas Sharing, dan Gratitude Tree, ikon rumah kembali ke beranda), `/join` di HP, dan `/admin` untuk host (tanpa tautan dari beranda, hanya lewat URL). `/display` lama dialihkan ke `/`. Tidak ada lagi "sesi aktif" di admin: ketiga fitur selalu tersedia di TV dan admin hanya mengatur pertanyaan, buka/tutup pengiriman, album, musik, dan moderasi.
+
+Catatan backend: fungsi `submit_entry` masih menolak kiriman bila `event_state.active_activity` tidak sama dengan fitur yang dikirim. Pemeriksaan itu perlu dihapus (tugas NATAL-BE) agar peserta bisa mengirim tanpa sesi aktif.
 
 Login admin memakai tautan email (magic link) tanpa kata sandi. Email harus ada di `public.admin_emails` dan terverifikasi; Supabase Auth → URL Configuration harus mengizinkan alamat situs sebagai Redirect URL. Browser mengecek `event_state.revision` setiap 1,5 detik dan memuat ulang data hanya saat revisi berubah.
 

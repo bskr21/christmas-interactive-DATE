@@ -123,29 +123,28 @@ async function snapshot(admin) {
   return {state, prompts, album, music, musicUrl, submissions}
 }
 
+// The TV is one screen that the operator navigates with the mouse, so every feature's data is always present.
 function compose({state, prompts, album, music, musicUrl, submissions}) {
-  const activity = state.active_activity
   const picked = {sharing: pickPrompt(prompts, 'sharing', state.active_prompt_id), gratitude: pickPrompt(prompts, 'gratitude', state.active_prompt_id)}
   const spot = state.spotlight || {}
   const slideshow = {items: album.filter(item => !item.failed).map(({id, src, name}) => ({id, src, name, failed: false})), playing: !state.slide_paused, duration: state.slide_duration_sec, repeat: state.slide_loop, counter: state.slide_index, since: state.slide_started_at ? Date.parse(state.slide_started_at) : 0}
-  const result = {activity, revision: state.revision, open: state.submissions_open, prompt: picked[activity]?.text || '', promptId: picked[activity]?.id || null, now: Date.now() + clockOffset, messages: [], music: {src: musicUrl, name: music?.title || '', enabled: activity === 'memories' && state.music_playing && Boolean(musicUrl)}}
   const shown = submissions.filter(item => (item.status ?? 'shown') === 'shown') // anon only ever receives shown rows (and has no grant on the status column)
-  if (activity === 'sharing') {
-    const stories = shown.filter(item => item.kind === 'sharing' && (!item.prompt_id || item.prompt_id === picked.sharing?.id)).slice(-50)
-    const story = stories.find(item => item.id === spot.story)
-    result.story = story ? {...view(story), page: Number.isInteger(spot.page) ? spot.page : 0} : null
-    result.messages = story ? [view(story)] : []
-    result.stories = stories.map(view)
+  const stories = shown.filter(item => item.kind === 'sharing' && (!item.prompt_id || item.prompt_id === picked.sharing?.id)).slice(-50)
+  const story = stories.find(item => item.id === spot.story)
+  const all = shown.filter(item => item.kind === 'gratitude')
+  const pages = Math.max(1, Math.ceil(all.length / TREE_SIZE))
+  const page = Math.min(Number.isInteger(spot.treePage) ? spot.treePage : pages - 1, pages - 1)
+  const card = all.find(item => item.id === spot.card) || all.at(-1)
+  const result = {
+    revision: state.revision, open: state.submissions_open, now: Date.now() + clockOffset,
+    prompts: {sharing: {id: picked.sharing?.id || null, text: picked.sharing?.text || ''}, gratitude: {id: picked.gratitude?.id || null, text: picked.gratitude?.text || ''}},
+    story: story ? {...view(story), page: Number.isInteger(spot.page) ? spot.page : 0} : null,
+    stories: stories.map(view),
+    messages: all.slice(page * TREE_SIZE, (page + 1) * TREE_SIZE).map(view),
+    tree: {total: all.length, page, pages, size: TREE_SIZE, card: card ? view(card) : null},
+    slideshow: {...slideshow, index: 0},
+    music: {src: musicUrl, name: music?.title || '', enabled: state.music_playing && Boolean(musicUrl)}
   }
-  if (activity === 'gratitude') {
-    const all = shown.filter(item => item.kind === 'gratitude')
-    const pages = Math.max(1, Math.ceil(all.length / TREE_SIZE))
-    const page = Math.min(Number.isInteger(spot.treePage) ? spot.treePage : pages - 1, pages - 1)
-    const card = all.find(item => item.id === spot.card) || all.at(-1)
-    result.messages = all.slice(page * TREE_SIZE, (page + 1) * TREE_SIZE).map(view)
-    result.tree = {total: all.length, page, pages, size: TREE_SIZE, card: card ? view(card) : null}
-  }
-  if (activity === 'memories') result.slideshow = {...slideshow, index: 0}
   return {result, slideshow, picked, album, state, submissions, prompts, music}
 }
 
@@ -172,7 +171,7 @@ async function adminState() {
   const count = album.filter(item => !item.failed).length
   const raw = state.slide_index + (!state.slide_paused && state.slide_started_at ? Math.floor((now - Date.parse(state.slide_started_at)) / (state.slide_duration_sec * 1000)) : 0)
   return {
-    activity: state.active_activity, revision: state.revision, open: state.submissions_open, now, limits,
+    revision: state.revision, open: state.submissions_open, now, limits,
     prompts: {sharing: picked.sharing?.text || '', gratitude: picked.gratitude?.text || ''},
     slideshow: {playing: !state.slide_paused, duration: state.slide_duration_sec, repeat: state.slide_loop, counter: state.slide_index, since: state.slide_started_at ? Date.parse(state.slide_started_at) : 0},
     index: count ? (state.slide_loop ? raw % count : Math.min(raw, count - 1)) : 0,
@@ -186,19 +185,20 @@ async function adminState() {
 const patchState = fields => rest('event_state', 'event_id=eq.' + EVENT, {method: 'PATCH', auth: true, body: fields, headers: {Prefer: 'return=minimal'}})
 const isoNow = () => new Date(Date.now() + clockOffset).toISOString()
 const submitErrors = {
-  submissions_closed: 'Pengiriman sedang ditutup oleh host atau sesi sudah berganti. Drafmu tetap tersimpan di HP ini.',
+  submissions_closed: 'Pengiriman sedang ditutup oleh host. Drafmu tetap tersimpan di HP ini.',
   rate_limited: 'Terlalu banyak kiriman dalam semenit. Tunggu sebentar lalu coba lagi.',
   invalid_body: 'Isi pesan harus 1–%LIMIT% karakter.', invalid_kind: 'Sesi tidak dikenal.', invalid_prompt: 'Pertanyaan sudah diganti host. Drafmu masih tersedia.',
   missing_keys: 'Kiriman tidak lengkap. Muat ulang halaman.', event_not_found: 'Acara belum disiapkan.'
 }
 async function submit(input) {
   const kind = input.activity
-  if (!(kind in limits)) fail('Sesi tidak dikenal.', 400)
+  if (!(kind in limits)) fail('Fitur tidak dikenal.', 400)
   const current = await publicState()
-  if (current.activity !== kind || current.prompt !== input.prompt) fail('Host sudah mengganti sesi atau pertanyaan. Drafmu masih tersedia.', 409)
+  const target = current.prompts[kind]
+  if (target.text !== input.prompt) fail('Host sudah mengganti pertanyaan. Drafmu masih tersedia.', 409)
   const clientId = read(CLIENT, null) || (write(CLIENT, uuid()), read(CLIENT, null))
   try {
-    const data = await call('/rest/v1/rpc/submit_entry', {method: 'POST', body: {p_event_id: EVENT, p_kind: kind, p_body: String(input.message).trim(), p_author_name: String(input.name || '').trim() || null, p_idempotency_key: input.id, p_client_id: clientId, p_prompt_id: current.promptId}})
+    const data = await call('/rest/v1/rpc/submit_entry', {method: 'POST', body: {p_event_id: EVENT, p_kind: kind, p_body: String(input.message).trim(), p_author_name: String(input.name || '').trim() || null, p_idempotency_key: input.id, p_client_id: clientId, p_prompt_id: target.id}})
     return {received: true, status: data?.status, duplicate: Boolean(data?.duplicate)}
   } catch (error) {
     const code = Object.keys(submitErrors).find(name => error.message.includes(name))
@@ -234,26 +234,16 @@ async function slideshow(input) {
   if (Object.keys(fields).length) await patchState(fields)
 }
 
-async function setActivity({activity, prompt}) {
-  if (!['home', 'memories', 'sharing', 'gratitude'].includes(activity)) fail('Pilih sesi yang tersedia.', 400)
-  const fields = {active_activity: activity, spotlight: {}}
-  if (activity === 'sharing' || activity === 'gratitude') {
-    const text = String(prompt || '').trim()
-    if (!text || text.length > 200) fail('Isi pertanyaan dengan 1–200 karakter.', 400)
-    const prompts = await rest('prompts', 'select=id,activity,text,sort_order,created_at&event_id=eq.' + EVENT, {auth: true})
-    const state = await one('event_state', 'select=active_prompt_id&event_id=eq.' + EVENT)
-    const row = pickPrompt(prompts, activity, state.active_prompt_id)
-    if (row) {
-      if (row.text !== text) await rest('prompts', 'id=eq.' + row.id, {method: 'PATCH', auth: true, body: {text}, headers: {Prefer: 'return=minimal'}})
-      fields.active_prompt_id = row.id
-    } else {
-      const created = await rest('prompts', '', {method: 'POST', auth: true, body: {event_id: EVENT, activity, text, sort_order: 1}, headers: {Prefer: 'return=representation'}})
-      fields.active_prompt_id = created[0].id
-    }
-  }
-  if (activity === 'memories') Object.assign(fields, {slide_paused: false, slide_index: 0, slide_started_at: isoNow()})
-  else fields.slide_paused = true
-  await patchState(fields)
+async function setPrompt({activity, prompt}) {
+  if (!(activity in limits)) fail('Pilih fitur yang tersedia.', 400)
+  const text = String(prompt || '').trim()
+  if (!text || text.length > 200) fail('Isi pertanyaan dengan 1–200 karakter.', 400)
+  const prompts = await rest('prompts', 'select=id,activity,text,sort_order,created_at&event_id=eq.' + EVENT, {auth: true})
+  const state = await one('event_state', 'select=active_prompt_id&event_id=eq.' + EVENT)
+  const row = pickPrompt(prompts, activity, state.active_prompt_id)
+  if (row) {
+    if (row.text !== text) await rest('prompts', 'id=eq.' + row.id, {method: 'PATCH', auth: true, body: {text}, headers: {Prefer: 'return=minimal'}})
+  } else await rest('prompts', '', {method: 'POST', auth: true, body: {event_id: EVENT, activity, text, sort_order: 1}, headers: {Prefer: 'return=minimal'}})
 }
 
 async function setSpotlight(input) {
@@ -367,7 +357,7 @@ export async function api(route, body) {
     case '/api/admin/state': return adminState()
   }
   if (!route.startsWith('/api/admin/')) fail('Halaman tidak ditemukan.', 404)
-  if (route === '/api/admin/activity') await setActivity(body)
+  if (route === '/api/admin/prompt') await setPrompt(body)
   else if (route === '/api/admin/session') { if (typeof body.open !== 'boolean') fail('Status sesi tidak valid.', 400); await patchState({submissions_open: body.open}) }
   else if (route === '/api/admin/moderation') await moderate(body)
   else if (route === '/api/admin/spotlight') await setSpotlight(body)
