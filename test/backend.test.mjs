@@ -16,6 +16,9 @@ test('server exposes only the public Supabase URL and publishable key', async t 
   assert.equal((await fetch(base + '/api/state')).status, 404) // old file-backed API is gone
   assert.equal((await fetch(base + '/api/admin/state', {method: 'POST'})).status, 405)
   assert.equal((await fetch(base + '/api/qr?url=' + encodeURIComponent('http://x.test/join'))).status, 200)
+  assert.equal((await fetch(base + '/api/qr?url=' + encodeURIComponent('http://x.test/join#sharing'))).status, 200)
+  assert.equal((await fetch(base + '/api/qr?url=' + encodeURIComponent('http://x.test/join#gratitude'))).status, 200)
+  assert.equal((await fetch(base + '/api/qr?url=' + encodeURIComponent('http://x.test/join#evil'))).status, 400)
   assert.equal((await fetch(base + '/api/qr?url=' + encodeURIComponent('http://x.test/evil'))).status, 400)
 })
 

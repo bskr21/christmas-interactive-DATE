@@ -11,7 +11,6 @@ const activities = {
 }
 const PAGE_CHARS = 260
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
-const joinUrl = new URL('/join', location.origin).href
 const audio = new Audio()
 audio.loop = true
 let current, adminState, connected, sending = false, clockOffset = 0
@@ -116,7 +115,8 @@ function paginate(text, size = PAGE_CHARS) {
   return pages.length ? pages : ['']
 }
 
-function joinBox() {
+function joinBox(view) {
+  const joinUrl = new URL('/join#' + view, location.origin).href
   const join = element('div', '', 'join-box')
   const image = element('img')
   image.src = '/api/qr?url=' + encodeURIComponent(joinUrl)
@@ -287,7 +287,7 @@ function display() {
     const prompt = element('p', current.prompts[view].text, 'paper')
     const closed = element('p', '', 'status closed-note')
     closed.setAttribute('role', 'status')
-    parts.push(hero(info.title, ''), prompt, closed, view === 'gratitude' ? treeView() : storyView(), joinBox())
+    parts.push(hero(info.title, ''), prompt, closed, view === 'gratitude' ? treeView() : storyView(), joinBox(view))
   }
   if (sharing) parts.unshift(homeLink())
   app.replaceChildren(...parts)

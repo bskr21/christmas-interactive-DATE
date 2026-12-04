@@ -39,7 +39,7 @@ export function makeServer({env = process.env} = {}) {
       if (route.pathname === '/api/config') return config ? send(200, config) : reject(503, 'Layanan data belum dikonfigurasi.')
       if (route.pathname === '/api/qr') {
         const address = route.searchParams.get('url') || ''
-        if (!/^https?:\/\/[^/\s]{1,220}\/join$/.test(address)) reject(400, 'Alamat QR tidak valid.')
+        if (!/^https?:\/\/[^/\s]{1,220}\/join(?:#(?:sharing|gratitude))?$/.test(address)) reject(400, 'Alamat QR tidak valid.')
         return send(200, await QRCode.toString(address, {type: 'svg', margin: 2}), 'image/svg+xml')
       }
       if (files.has(route.pathname)) {
