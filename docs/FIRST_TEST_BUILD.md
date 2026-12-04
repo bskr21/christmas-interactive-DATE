@@ -1,6 +1,6 @@
-# Build uji pertama · Christmas DATE
+# Build uji · Christmas DATE
 
-Build ini menjalankan Christmas Sharing, Gratitude Tree (kiriman ucapan syukur dengan moderasi dan sorotan bergilir), dan Hope & Prayer for 2027. Our Memories, kuis, unggah media, musik, dan visual pohon interaktif masuk fase berikutnya. Pertanyaan awal adalah konten contoh yang bisa diganti host.
+Build ini menjalankan Our Memories, Christmas Sharing, Gratitude Tree (kiriman ucapan syukur dengan moderasi dan sorotan bergilir), dan Hope & Prayer for 2027. Pertanyaan awal bisa diganti host. Kuis, musik latar, dan visual pohon interaktif masih menunggu pengembangan.
 
 ## Menjalankan di jaringan lokal
 
@@ -26,6 +26,12 @@ Halaman utama menampilkan sambutan atau sesi yang sedang aktif. Host mengganti s
 
 Satu proses Node.js menyimpan status acara dan kiriman di `.event-data/event.json`. Kode admin sementara dibuat ulang setiap kali server dimulai, atau bisa ditetapkan melalui variabel `ADMIN_KEY`. Browser menyegarkan status setiap detik. Build ini menggunakan penyimpanan lokal dan kode host untuk uji di jaringan tepercaya. Gunakan kiriman contoh selama rehearsal.
 
+## Menjalankan Our Memories
+
+1. Di Admin, cari **Album Our Memories**. Pilih beberapa foto JPG, PNG, atau WebP, lalu klik **Unggah foto**. Album menampung maksimal 40 foto, masing-masing sampai 8 MB.
+2. Pilih **Our Memories** di menu **Sesi**, lalu klik **Terapkan ke HP dan TV**. TV menampilkan foto sesuai urutan unggah dan berganti setiap 6 detik. HP menampilkan info bahwa slideshow sedang berjalan di TV.
+3. Ganti sesi dari Admin untuk mengakhiri slideshow. Foto dan kiriman tersimpan dalam folder `.event-data`. Saat mengganti versi build di folder proyek yang sama, pertahankan folder tersebut.
+
 ## Skenario rehearsal pertama
 
 1. Pastikan halaman utama tampil penuh di TV dan halaman Admin ada di layar laptop. Di Admin, pilih Christmas Sharing, ubah pertanyaan, lalu klik **Terapkan ke HP dan TV**.
@@ -37,4 +43,4 @@ Satu proses Node.js menyimpan status acara dan kiriman di `.event-data/event.jso
 
 ## Bukti pengujian
 
-`npm test` menjalankan satu skenario integrasi HTTP dengan state bersama. Skenario mencakup akses halaman dan QR, proteksi API admin, perubahan sesi dan pertanyaan, retry bersamaan, moderasi, kiriman usang, privasi dan persetujuan doa, serta pemulihan data setelah server dimulai ulang. Rehearsal HP dan TV fisik tetap tercatat sebagai pengujian yang perlu dijalankan.
+`npm test` menjalankan satu skenario integrasi HTTP dengan state bersama. Skenario mencakup akses halaman dan QR, proteksi API admin, perubahan sesi dan pertanyaan, retry bersamaan, moderasi, kiriman usang, privasi dan persetujuan doa, serta pemulihan data setelah server dimulai ulang. Tes juga memeriksa otorisasi unggah foto, penolakan format yang tidak didukung, unggahan duplikat, akses foto selama sesi aktif, penyimpanan setelah restart, dan penghapusan foto. Alur kiriman dari HP telah dicoba sampai muncul di TV fisik. Slideshow baru perlu dicoba di TV saat rehearsal.
