@@ -7,7 +7,7 @@ Single event, id `00000000-0000-4000-8000-000000000001`.
 ## Tables (RLS on everywhere)
 | Table | anon (TV/phone) | admin |
 |---|---|---|
-| `event_state` (1 row) | select | update `active_activity` (`home|memories|sharing|gratitude`), `submissions_open`, `moderation_required` (default false: kiriman langsung tayang), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index` |
+| `event_state` (1 row) | select | update `active_activity` (`home|memories|sharing|gratitude`), `submissions_open`, `moderation_required` (default false: kiriman langsung tayang), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index`, `spotlight`, `slide_started_at`, `music_playing` (see *TV sync fields*) |
 | `prompts` | select | CRUD |
 | `photos` | select `status='ready'` | CRUD (`uploading|ready|failed`) |
 | `background_music` (≤1 per event) | select | CRUD |
@@ -50,3 +50,14 @@ Retention of photos/submissions (no auto-delete implemented); moderation default
 
 ## Admin access
 Admin = Supabase Auth user whose **confirmed** email is in `public.admin_emails` (a trigger adds them to `public.admins` on sign-up/confirmation). Add more: `insert into public.admin_emails values ('lowercase@email')`.
+
+
+## TV sync fields on `event_state` (migration `20261204130000_event_state_tv_sync.sql`)
+Admin-only writes (same RLS policy + column-level `UPDATE` grant); anon read-only. Every update bumps `revision`.
+| Column | Type | Meaning |
+|---|---|---|
+| `spotlight` | `jsonb not null default '{}'` (must be an object) | Selection shown on TV. Suggested keys: `story` (submission id), `page` (story page index), `card` (submission id), `treePage` (tree page index). Missing key = no selection. Validated only as an object; keys are a FE/admin convention. |
+| `slide_started_at` | `timestamptz null` | When the current slide started. Admin sets `now()` on play/next/prev/duration change. TV computes the current photo from `slide_index`, `slide_duration_sec`, `slide_paused` and `now() - slide_started_at` (correct for server/client clock skew by using server time, e.g. the `Date` header or revision-refetch time). |
+| `music_playing` | `boolean not null default false` | Whether TV should play `background_music`. |
+
+`prompts`: seeded as one row per `activity` (`sharing`, `gratitude`) for the event; the admin edits `text` via UPDATE. The schema does not enforce one-per-activity (extra rows are allowed, ordered by `sort_order`); the FE should use the lowest `sort_order` row per activity and `active_prompt_id` to pick the current one.
