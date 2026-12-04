@@ -33,3 +33,47 @@ button:disabled{opacity:.65;cursor:wait}.status{margin:.25rem 0;color:var(--gold
       url('/cabin-right.webp') right bottom / clamp(115px,17vw,250px) min(65vh,520px) no-repeat;
   }
 }
+
+/* Scenes: background art stays separate from the semantic UI */
+body{background-color:var(--pine);background-attachment:fixed}
+body[data-scene=hearth]{background:linear-gradient(0deg,#071610e6,#09161050 55%,#091610c4),url('/hearth.webp') center/cover fixed,var(--pine)}
+body[data-scene=cabin]{background:linear-gradient(0deg,#071610e6,#09161050 55%,#091610c4),url('/cabin.webp') center/cover fixed,var(--pine)}
+body[data-scene] main{background:none!important}
+.panel{background:#102d24f5}
+
+/* Our Memories slideshow: contain, never crop; blurred copy fills the frame */
+.album{width:min(100%,64rem);margin:0 auto}
+.slide-frame{position:relative;height:clamp(13rem,52vh,38rem);border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:#091610}
+.projection .slide-frame{height:clamp(11rem,46vh,34rem)}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}.slide.on{opacity:1}
+.slide-blur{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(24px) brightness(.55)}
+.slide-photo{position:relative;width:100%;height:100%;object-fit:contain}
+.album-meta{display:flex;justify-content:space-between;gap:1rem;margin-top:.6rem}
+.album-caption{margin:0;font-family:Georgia,serif;font-size:clamp(1rem,2vmin,1.5rem)}.album-count{color:var(--gold);font-variant-numeric:tabular-nums}
+.album-empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:1.5rem;font:clamp(1.1rem,2.6vmin,2rem) Georgia,serif}
+.album-bottom{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:center;margin-top:.6rem}
+button.secondary[aria-pressed=true]{background:var(--gold);color:#14251b}
+
+/* Gratitude Tree */
+.tree-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:center;width:min(100%,60rem);margin:0 auto}
+.tree-art{position:relative;aspect-ratio:2/3;width:min(100%,18rem);margin:0 auto;border-radius:1rem;border:1px solid var(--line);background:#091610 url('/tree.webp') center/cover}
+.projection .tree-art{width:auto;height:min(52vh,30rem)}
+.ornament{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:2.75rem;height:2.75rem;min-height:0;padding:0;border-radius:50%;border:2px solid var(--gold);background:var(--red);color:#fff;font-size:1.05rem;animation:twinkle 3.2s ease-in-out var(--d,0s) infinite}
+.ornament[aria-pressed=true]{background:var(--gold);color:#14251b;transform:translate(-50%,-50%) scale(1.25);animation:none;box-shadow:0 0 18px 6px #ffd98a99;z-index:1}
+@keyframes twinkle{50%{box-shadow:0 0 12px 2px #ffd98a80}}
+.tree-side{display:grid;gap:.6rem;justify-items:center;min-width:0}.tree-side .panel{width:100%;margin:0}.tree-count{margin:0;color:var(--gold)}
+@media(min-width:760px){.tree-layout{grid-template-columns:minmax(14rem,22rem) minmax(0,1fr)}}
+
+@media(prefers-reduced-motion:reduce){.slide{transition:none}.ornament{animation:none}*{scroll-behavior:auto!important}}
+
+.ornament{width:2.5rem;height:2.5rem}
+.projection .join-box{position:fixed;right:1rem;bottom:.75rem;margin:0;background:#0b281ecc;padding:.4rem .6rem;border-radius:.6rem}
+.projection .join-box img{width:72px}
+.projection .actions{position:fixed;left:1rem;bottom:.75rem}
+.projection .tree-art{height:min(46vh,30rem)}
+.projection .hero h1{font-size:clamp(2rem,6vh,4rem)}
+.projection .lights{margin-bottom:.5rem}
+.ornament{width:11%;height:auto;aspect-ratio:1;font-size:clamp(.6rem,1.6vh,1.05rem);border-width:1.5px}
+@media(max-width:759px){.ornament{width:2.25rem}}
+.projection main{padding-bottom:5.5rem}
+.projection .slide-frame{height:clamp(10rem,40vh,34rem)}

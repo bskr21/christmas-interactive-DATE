@@ -15,7 +15,7 @@ const prompts = {
 const files = new Map([
   ...['/', '/join', '/display', '/admin'].map(path => [path, ['index.html', 'text/html']]),
   ['/app.js', ['app.js', 'text/javascript']],
-  ...['cabin-left.webp', 'cabin-right.webp'].map(file => ['/' + file, [file, 'image/webp']]),
+  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'memories-demo.webp'].map(file => ['/' + file, [file, 'image/webp']]),
   ['/style.css', ['style.css', 'text/css']]
 ])
 const reject = (status, message) => { throw Object.assign(new Error(message), {status}) }
@@ -119,11 +119,12 @@ export async function makeServer({directory = '.event-data', adminKey = process.
       }
       if (pathname === '/api/admin/activity' && request.method === 'POST') {
         const {activity, prompt} = await json(request)
-        if (activity !== 'home' && !has(prompts, activity)) reject(400, 'Pilih sesi yang tersedia.')
-        if (activity !== 'home' && !clean(prompt, 200)) reject(400, 'Isi pertanyaan dengan 1–200 karakter.')
+        const promptless = activity === 'home' || activity === 'memories'
+        if (!promptless && !has(prompts, activity)) reject(400, 'Pilih sesi yang tersedia.')
+        if (!promptless && !clean(prompt, 200)) reject(400, 'Isi pertanyaan dengan 1–200 karakter.')
         await change(next => {
           next.activity = activity
-          if (activity !== 'home') next.prompts[activity] = prompt.trim()
+          if (!promptless) next.prompts[activity] = prompt.trim()
           return {changed:true}
         })
         return send(200, state)
