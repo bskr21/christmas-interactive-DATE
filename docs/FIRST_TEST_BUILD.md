@@ -1,5 +1,15 @@
 # Build uji · Christmas DATE
 
+## Uji coba online
+
+- [Layar TV](https://christmas-date-baskarawidhi-gmailcoms-projects.vercel.app/)
+- [Halaman peserta](https://christmas-date-baskarawidhi-gmailcoms-projects.vercel.app/join)
+- [Admin](https://christmas-date-baskarawidhi-gmailcoms-projects.vercel.app/admin)
+
+Buka layar TV dari browser laptop dan pindahkan jendelanya ke TV lewat HDMI. Peserta dapat membuka tautan atau memindai QR dari jaringan internet mana pun. Admin masuk dengan kode khusus. Supabase menyimpan sesi, kiriman, dan foto online secara terpisah dari folder `.event-data` di laptop.
+
+Deployment menggunakan Node.js 22 di Vercel dan Supabase wilayah Singapura. Variabel `ADMIN_KEY`, `SUPABASE_URL`, dan `EVENT_GATEWAY_TOKEN` berada di konfigurasi Vercel. Gateway Supabase menerima token dari server dan menyimpan hash token di konfigurasi fungsi yang dideploy. Template gateway di `supabase/christmas-store.ts` memakai placeholder untuk hash tersebut.
+
 Build ini menjalankan Our Memories, Christmas Sharing, Gratitude Tree (kiriman ucapan syukur dengan moderasi dan sorotan bergilir), dan Hope & Prayer for 2027. Pertanyaan awal bisa diganti host. Kuis, musik latar, dan visual pohon interaktif masih menunggu pengembangan.
 
 ## Menjalankan di jaringan lokal
