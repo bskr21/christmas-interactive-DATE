@@ -301,3 +301,30 @@ body.sharing-scene:not(.projection) main{padding-top:clamp(130px,38vw,230px)}
 .sent-q{font-size:.95rem}.sent-box .my-answer{text-align:left}
 .sent-box>button{margin-top:1rem;width:100%}
 @media(prefers-reduced-motion:reduce){.sent-mark{animation:none}}
+
+/* ===== Gratitude Tree (G1 TV, G2 HP): same artwork family as Christmas Sharing, title-free variant ===== */
+body.gratitude-scene[data-scene]{background:url('/gratitude-bg.webp') center/cover no-repeat fixed,var(--sb)}
+body.gratitude-scene .hero h1{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal;font:700 clamp(2rem,9vw,3rem)/1.05 Georgia,'Times New Roman',serif;color:#fff3d6;-webkit-text-fill-color:#fff3d6;background:none;text-shadow:0 3px 18px #021a11aa}
+body.gratitude-scene .hero svg{display:none}
+body.gratitude-scene .hero::before{content:'DATE GRAHA RAYA 3';display:block;margin-bottom:.35rem;color:var(--gold);font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.3em}
+body.gratitude-scene .hero::after{content:'';display:block;width:clamp(90px,28vw,150px);height:3px;margin:.55rem auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+body.gratitude-scene .tree-art{border:1px solid #ffffff47;background-color:#0a2f20cc;box-shadow:0 18px 50px #021a1166}
+body.gratitude-scene .tree-count{font:700 .8rem/1.2 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-shadow:0 2px 10px #02261a99}
+body.gratitude-scene .tree-card{text-align:center;position:relative;text-shadow:0 2px 12px #02261a99}
+body.gratitude-scene .tree-card::before{content:'Ucapan syukur';display:block;margin-bottom:.45rem;color:var(--gold);font:700 .72rem/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+body.gratitude-scene .tree-card strong{color:var(--gold)}
+/* phone */
+body.gratitude-scene:not(.projection)[data-scene]{background:linear-gradient(180deg,#0a4a3100 0,#0a4a3100 clamp(110px,30vw,190px),var(--sb) clamp(200px,54vw,300px)),url('/gratitude-bg.webp') 50% 0/auto clamp(300px,80vw,500px) no-repeat,var(--sb)}
+body.gratitude-scene:not(.projection) main{padding:clamp(56px,16vw,96px) 1rem 2rem}
+body.gratitude-scene:not(.projection) .hero{margin:0 0 clamp(1.2rem,6vw,2.4rem)}
+/* TV: title on top, question across, tree left + latest card right; no scroll */
+body.gratitude-scene.projection main{padding:2.6vh 10vw 14vh;gap:1.2vh;justify-content:flex-start}
+body.gratitude-scene.projection .hero{margin:0}
+body.gratitude-scene.projection .hero h1{font-size:clamp(1.8rem,6.2vh,3.6rem)}
+body.gratitude-scene.projection .hero::before{font-size:clamp(.6rem,1.6vh,.9rem);margin-bottom:.2rem}
+body.gratitude-scene.projection .hero::after{margin-top:.4vh}
+body.gratitude-scene.projection .paper{padding:1vh 2vw;font-size:clamp(1rem,3.2vmin,2.1rem)}
+body.gratitude-scene.projection .tree-layout{grid-template-columns:auto minmax(0,1fr);gap:3vw;width:100%;flex:1;min-height:0}
+body.gratitude-scene.projection .tree-art{height:min(50vh,34rem);width:auto}
+body.gratitude-scene.projection .tree-card{padding:2vh 2vw}
+body.gratitude-scene.projection .tree-card p{font-size:clamp(1.05rem,3.3vmin,2.3rem);line-height:1.35}
