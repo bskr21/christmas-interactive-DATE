@@ -293,3 +293,11 @@ body.sharing-scene.projection .story-row{margin:0}
 body.sharing-scene:not(.projection)[data-scene]{background:linear-gradient(180deg,var(--sb) 0,var(--sb) calc(clamp(36px,10vw,56px) - 14px),#0a4a3100 calc(clamp(36px,10vw,56px) + 26px)),linear-gradient(180deg,#0a4a3100 0,#0a4a3100 clamp(240px,62vw,380px),var(--sb) clamp(300px,74vw,450px)),url('/sharing-bg.webp') 50% clamp(36px,10vw,56px)/auto clamp(300px,80vw,500px) no-repeat,var(--sb)}
 body.sharing-scene:not(.projection) main{padding-top:clamp(130px,38vw,230px)}
 @media(prefers-reduced-motion:reduce){.story-arrow,.q-nav button{transition:none}}
+
+/* Phone: confirmation after a successful send */
+.sent-box{text-align:center}
+.sent-mark{display:grid;place-items:center;width:3.4rem;height:3.4rem;margin:0 auto .6rem;border-radius:50%;background:linear-gradient(135deg,#ffe08a,#ffb94a);color:#4a2400;font-size:1.8rem;font-weight:800;box-shadow:0 6px 18px #ffb94a66;animation:sent-pop .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes sent-pop{from{transform:scale(.4);opacity:0}}
+.sent-q{font-size:.95rem}.sent-box .my-answer{text-align:left}
+.sent-box>button{margin-top:1rem;width:100%}
+@media(prefers-reduced-motion:reduce){.sent-mark{animation:none}}

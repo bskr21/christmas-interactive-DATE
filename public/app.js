@@ -510,6 +510,29 @@ function earlierQuestion(info, prompt, history, index) {
   }
   app.replaceChildren(hero(info.title), questionNav(history, index), box)
 }
+let composeAgain = ''
+// Phone: after a successful send (question still active) show the confirmation with what was sent.
+function sentView(info, snapshot, sent, history, viewIndex) {
+  participantUi = {applyOpen: () => participant(viewIndex)}
+  const box = stack()
+  box.classList.add('sent-box')
+  const mark = element('div', '✓', 'sent-mark')
+  mark.setAttribute('aria-hidden', 'true')
+  const title = element('h2', info.noun + ' diterima host')
+  title.setAttribute('role', 'status')
+  box.append(mark, title, element('p', snapshot.prompt, 'muted sent-q'))
+  for (const item of sent) {
+    const entry = element('div', '', 'my-answer')
+    entry.append(element('small', 'Jawabanmu · ' + anonim(item.name), 'muted'), element('p', item.message))
+    box.append(entry)
+  }
+  box.append(element('p', info.noun + ' bisa tayang di TV setelah dipilih host.' + (snapshot.open ? '' : ' Pengiriman sedang ditutup oleh host.'), 'muted'))
+  const again = button(snapshot.open ? 'Tulis ' + info.noun.toLowerCase() + ' lagi' : 'Lihat formulir', () => { composeAgain = snapshot.prompt; participant(viewIndex) })
+  box.append(again)
+  const parts = [hero(info.title), box]
+  if (history.length) parts.splice(1, 0, questionNav(history, viewIndex))
+  app.replaceChildren(...parts)
+}
 function participant(viewIndex) {
   participantUi = undefined
   sharingScene(current.activity === 'sharing')
@@ -534,6 +557,9 @@ function participant(viewIndex) {
   }
   const draftKey = 'draft:' + JSON.stringify([snapshot.activity, snapshot.prompt])
   const draft = store.read(draftKey, {name: '', message: ''})
+  const sentBefore = store.read('sent:' + draftKey, [])
+  if (composeAgain !== snapshot.prompt) composeAgain = ''
+  if (sentBefore.length && !draft.message && !composeAgain) return sentView(info, snapshot, sentBefore, history, viewIndex)
   const form = element('form')
   form.noValidate = true
   const name = element('input')
@@ -594,6 +620,7 @@ function participant(viewIndex) {
       store.write('pending', done)
       feedback.textContent = info.noun + ' diterima host'
       send.textContent = 'Kirim'
+      if (!message.value) { composeAgain = ''; participant(viewIndex); return }
     } catch (error) {
       feedback.textContent = 'Belum terkirim: ' + error.message + ' Isianmu masih ada, ketuk “Coba lagi”.'
       send.textContent = 'Coba lagi'
