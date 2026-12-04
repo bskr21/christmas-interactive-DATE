@@ -15,6 +15,21 @@ let slideTimer, shownSlide, localFailed = new Set(), seenOrnaments = new Set(), 
 const pending = new Map()
 if (role === 'display') document.body.classList.add('projection')
 const scene = name => document.body.dataset.scene = name
+// M1 (Our Memories on TV): bare chrome, the brand becomes a house icon back to the home page.
+const brand = document.querySelector('.brand')
+const brandHtml = brand.innerHTML
+function chrome(memoriesTv) {
+  const on = Boolean(memoriesTv)
+  document.body.classList.toggle('memories-tv', on)
+  document.querySelector('.top nav').hidden = on
+  if (on) {
+    brand.setAttribute('aria-label', 'Kembali ke beranda')
+    brand.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>'
+  } else {
+    brand.removeAttribute('aria-label')
+    brand.innerHTML = brandHtml
+  }
+}
 
 // ---------- helpers ----------
 function element(tag, value, className) {
@@ -130,7 +145,9 @@ function display() {
   clearInterval(slideTimer)
   shownSlide = undefined
   const info = activities[current.activity]
-  scene(!info ? 'cabin' : 'hearth')
+  const memoriesTv = current.activity === 'memories'
+  chrome(memoriesTv)
+  scene(memoriesTv ? 'memories' : !info ? 'cabin' : 'hearth')
   const controls = element('div', '', 'actions')
   controls.append(button('Layar penuh', async () => {
     try {
@@ -138,7 +155,7 @@ function display() {
       else await document.documentElement.requestFullscreen()
     } catch { connection.textContent = 'Layar penuh tidak tersedia di browser ini.' }
   }, true))
-  const parts = [hero(info ? info.title : 'Merry Christmas!', info ? '' : 'Sesi akan dimulai setelah host siap.', !info)]
+  const parts = memoriesTv ? [] : [hero(info ? info.title : 'Merry Christmas!', info ? '' : 'Sesi akan dimulai setelah host siap.', !info)]
   if (current.activity === 'memories') parts.push(slideshowView())
   else if (info) {
     const prompt = element('p', current.prompt, 'paper')
@@ -147,7 +164,7 @@ function display() {
     parts.push(prompt, closed)
     parts.push(current.activity === 'gratitude' ? treeView() : storyView())
   }
-  parts.push(joinBox(), controls)
+  if (!memoriesTv) parts.push(joinBox(), controls)
   app.replaceChildren(...parts)
   tvUpdate()
   if (current.activity === 'memories') slideTimer = setInterval(slideTick, 250)
