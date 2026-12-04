@@ -221,3 +221,15 @@ body.memories-tv[data-scene=memories]::after{
 .memories-tv .album{width:100%;max-width:none}
 .memories-tv .album-meta{position:fixed;left:1.2rem;right:1.2rem;bottom:.5rem;z-index:3;margin:0;pointer-events:none;text-shadow:0 1px 6px #000a}
 .memories-tv main{overflow:clip}
+
+/* M1: soft photo edges (feathered mask over the glow) and an overlay transition:
+   the new photo fades in on top while the old one stays underneath and fades out afterwards */
+.memories-tv .slide-photo{border-radius:0;--feather:clamp(1rem,2.2vmin,2rem);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent),linear-gradient(180deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent),linear-gradient(180deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent);
+  mask-composite:intersect}
+.memories-tv .slide-blur{border-radius:0}
+.memories-tv .slide.on{z-index:2;transition:opacity 1.2s ease}
+.memories-tv .slide:not(.on){z-index:1;transition:opacity .9s ease .5s}
+@media(prefers-reduced-motion:reduce){.memories-tv .slide.on,.memories-tv .slide:not(.on){transition:none}}
