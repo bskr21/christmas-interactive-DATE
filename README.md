@@ -17,6 +17,6 @@ Menciptakan pengalaman Natal yang hangat, immersive, mudah digunakan dan andal s
 - [Design References](docs/design-references/README.md) — indeks delapan mockup
 
 ## Status
-4 Desember 2026: scope utama disepakati dan visual concept dibuat dalam percakapan project. Dokumen awal disiapkan untuk review; implementasi belum dimulai. GitHub adalah sumber utama dokumentasi dan perubahan.
+4 Desember 2026. MVP terhubung ke Supabase: Our Memories, Christmas Sharing, Gratitude Tree. Lihat [panduan menjalankan dan rehearsal](docs/FIRST_TEST_BUILD.md).
 
 Tidak menyimpan foto pribadi, jawaban peserta, file audio, credential atau secret dalam repository. Gunakan penyimpanan aplikasi terkontrol.
