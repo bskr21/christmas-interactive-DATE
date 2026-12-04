@@ -396,13 +396,13 @@ body.sharing-scene .orbs{display:block;position:fixed;inset:0;z-index:-1;pointer
     radial-gradient(circle at 18% 78%,#ffd98a40 0 1vmin,transparent 2vmin),
     radial-gradient(circle at 82% 70%,#fff2c840 0 .8vmin,transparent 1.6vmin),
     radial-gradient(circle at 56% 90%,#ffd98a40 0 1vmin,transparent 2vmin);
-  animation:glint-a 4.5s ease-in-out infinite alternate}
+  animation:glint-a 2.25s ease-in-out infinite alternate}
 .orbs::after{background:
     radial-gradient(circle at 34% 12%,#ffe9a84d 0 .7vmin,transparent 1.6vmin),
     radial-gradient(circle at 70% 40%,#ffd98a40 0 1.2vmin,transparent 2.2vmin),
     radial-gradient(circle at 4% 56%,#fff2c84d 0 .9vmin,transparent 1.8vmin),
     radial-gradient(circle at 96% 86%,#ffd98a40 0 1vmin,transparent 2vmin),
     radial-gradient(circle at 42% 62%,#ffe9a833 0 .8vmin,transparent 1.7vmin);
-  animation:glint-b 6.5s ease-in-out -2s infinite alternate}
+  animation:glint-b 3.25s ease-in-out -1s infinite alternate}
 @media(prefers-reduced-motion:reduce){.orbs::before,.orbs::after{animation:none}}
 button.danger{border-color:#ff8a94;color:#ffd6da}button.danger:hover:not(:disabled){background:#ff4d5e55}
