@@ -30,3 +30,11 @@ Satu proses Node.js menyimpan status acara dan kiriman di `.event-data/event.jso
 `npm test` menjalankan satu skenario integrasi HTTP dengan state bersama. Skenario mencakup akses halaman dan QR, proteksi API admin, perubahan sesi dan pertanyaan, retry bersamaan, moderasi, kiriman usang, privasi dan persetujuan doa, serta pemulihan data setelah server dimulai ulang. Rehearsal HP dan TV fisik tetap tercatat sebagai pengujian yang perlu dijalankan.
 
 Pemeriksaan Chrome menampilkan halaman utama, ruang tunggu peserta, layar TV dengan QR, dan gerbang masuk admin. Screenshot halaman utama diperiksa di preview.
+
+
+## Pembaruan UI mengikuti PRD (BLSS-89)
+
+- **Our Memories:** TV mengikuti kontrol host (mulai/jeda/maju/mundur, durasi 2–60 detik dengan awal 5 detik, ulang atau berhenti di foto terakhir). Foto yang gagal dimuat dilewati dan ditandai gagal di Admin. Album dan unggahan di Admin masih **mock**: urut ulang dan hapus bekerja pada album contoh di server, sedangkan unggah multi-foto hanya simulasi tampilan sampai Supabase terhubung (BLSS-90). Musik latar memakai nada contoh; tombol **Aktifkan suara** muncul di TV jika browser memblokir audio.
+- **Christmas Sharing:** batas 600 karakter, nama kosong tampil **Anonim**, pesan **Cerita diterima host**, sesi bisa ditutup (draf tetap ada di HP), TV menampilkan satu cerita pilihan host dan host dapat berpindah halaman untuk cerita panjang.
+- **Gratitude Tree:** batas 180 karakter, 24 ornamen per pohon dengan halaman pohon yang diatur host, hitungan semua ucapan tayang, ornamen hilang saat disembunyikan, host bisa menampilkan ulang kartu.
+- **Lintas perangkat:** tombol **Coba lagi** mempertahankan isian dan memakai id kiriman yang sama, TV menampilkan status koneksi dan mempertahankan tampilan terakhir saat putus.

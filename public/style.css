@@ -77,3 +77,27 @@ button.secondary[aria-pressed=true]{background:var(--gold);color:#14251b}
 @media(max-width:759px){.ornament{width:2.25rem}}
 .projection main{padding-bottom:5.5rem}
 .projection .slide-frame{height:clamp(10rem,40vh,34rem)}
+
+/* PRD pass */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.counter{color:var(--muted);justify-self:end}.counter.warn{color:#ffd98a;font-weight:700}
+.closed-note:empty{display:none}
+.projection .connection{position:fixed;top:.5rem;right:.75rem;z-index:5;background:#0b281ecc;border:1px solid var(--line);border-radius:999px;padding:.2rem .7rem;max-width:min(26rem,70vw);font-size:.8rem;text-align:right}
+.projection .connection::before{content:'● ';color:#7bd88f}
+.projection .connection:not(:empty){display:block}
+.sound{margin:.6rem auto 0;display:flex}.audio-note{text-align:center}
+.story{min-height:30vh}.story small{display:block;margin-top:.6rem}
+.projection .story p{font-size:clamp(1.3rem,4.2vmin,3rem)}
+.album-list{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.5rem}
+.album-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;border:1px solid #9f865c;border-radius:.65rem;padding:.5rem .7rem}
+.album-row span{flex:1 1 10rem;overflow-wrap:anywhere}.album-row img{object-fit:cover;border-radius:.3rem}.album-row .failed{color:#ffb5b3}
+.entry .actions{margin-top:.5rem}.entry strong{display:block}
+.session-toggle{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1rem}.session-toggle p{margin:0}
+.live label,.panel label{max-width:34rem}.live input[type=number]{max-width:8rem}
+.ornament.active{background:var(--gold);color:#14251b;transform:translate(-50%,-50%) scale(1.25);box-shadow:0 0 18px 6px #ffd98a99;z-index:1;animation:none}
+.ornament.pop{animation:pop .7s ease-out}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(0)}70%{transform:translate(-50%,-50%) scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.ornament.pop{animation:none}}
+.panel .check{display:flex;gap:.6rem}
+.projection .connection{top:auto;right:auto;bottom:.75rem;left:50%;transform:translateX(-50%);text-align:center}
+.ornament{width:13%}
