@@ -108,6 +108,59 @@ function joinBox() {
   return join
 }
 
+// ---------- salju ----------
+function startSnow(canvas) {
+  const ctx = canvas.getContext('2d')
+  const sprite = document.createElement('canvas')
+  sprite.width = sprite.height = 64
+  const sctx = sprite.getContext('2d')
+  const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+  grad.addColorStop(0, 'rgba(255,255,255,1)')
+  grad.addColorStop(.35, 'rgba(255,255,255,.85)')
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  sctx.fillStyle = grad
+  sctx.fillRect(0, 0, 64, 64)
+  let w = 0, h = 0, dpr = 1
+  const resize = () => {
+    dpr = Math.min(devicePixelRatio || 1, 2)
+    w = innerWidth
+    h = innerHeight
+    canvas.width = w * dpr
+    canvas.height = h * dpr
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  }
+  resize()
+  addEventListener('resize', resize)
+  const count = Math.round(Math.min(150, Math.max(60, w * h / 6500)))
+  const flakes = Array.from({length: count}, () => {
+    const depth = Math.random() ** 1.6
+    return {x: Math.random() * w, y: Math.random() * h, size: 3 + depth * 13, speed: 12 + depth * 34, drift: 6 + Math.random() * 14, phase: Math.random() * 6.28, freq: .25 + Math.random() * .4, alpha: .5 + depth * .5}
+  })
+  const draw = time => {
+    ctx.clearRect(0, 0, w, h)
+    for (const f of flakes) {
+      const x = f.x + Math.sin(time * f.freq + f.phase) * f.drift
+      ctx.globalAlpha = f.alpha
+      ctx.drawImage(sprite, x - f.size / 2, f.y - f.size / 2, f.size, f.size)
+    }
+    ctx.globalAlpha = 1
+  }
+  if (reduceMotion.matches) return draw(0)
+  let last = performance.now()
+  const frame = now => {
+    if (!canvas.isConnected) return removeEventListener('resize', resize)
+    const dt = Math.min((now - last) / 1000, .05)
+    last = now
+    for (const f of flakes) {
+      f.y += f.speed * dt
+      if (f.y > h + f.size) { f.y = -f.size; f.x = Math.random() * w }
+    }
+    draw(now / 1000)
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+}
+
 // ---------- home ----------
 function home() {
   scene('cabin')
@@ -123,10 +176,10 @@ function home() {
     card.append(symbol, element('strong', info.title), arrow)
     cards.append(card)
   }
-  const snow = element('div', '', 'snowfall')
+  const snow = element('canvas', '', 'snowfall')
   snow.setAttribute('aria-hidden', 'true')
-  snow.append(element('i', '', 'flakes f1'), element('i', '', 'flakes f2'), element('i', '', 'flakes f3'))
   app.replaceChildren(hero('Merry Christmas!', '', true), cards, snow)
+  startSnow(snow)
 }
 
 // ---------- TV ----------
