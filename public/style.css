@@ -328,3 +328,60 @@ body.gratitude-scene.projection .tree-layout{grid-template-columns:auto minmax(0
 body.gratitude-scene.projection .tree-art{height:min(50vh,34rem);width:auto}
 body.gratitude-scene.projection .tree-card{padding:2vh 2vw}
 body.gratitude-scene.projection .tree-card p{font-size:clamp(1.05rem,3.3vmin,2.3rem);line-height:1.35}
+/* M1: Our Memories on TV — artwork background, no menu, no corner widgets */
+body.memories-tv[data-scene=memories]{background:#05301f url('/memories-bg.webp') center/cover no-repeat fixed}
+body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{display:none}
+.memories-tv .top{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;position:fixed;top:0;left:0;right:0;padding:.9rem 1.2rem;justify-content:flex-start;flex-wrap:nowrap}
+.memories-tv .brand{display:inline-grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:#0b3a2a99;border:1px solid #ffe9a8aa;color:#ffe9a8;text-decoration:none}
+.memories-tv .brand:hover,.memories-tv .brand:focus-visible{background:#0b3a2acc;outline:2px solid #ffe9a8;outline-offset:2px}
+.memories-tv .connection,.memories-tv .join-box{display:none!important}
+/* keep clear of the title artwork (top ~26% of the image) */
+.memories-tv main{justify-content:flex-start;padding-top:24vh;padding-bottom:0}
+.memories-tv .album{width:min(100%,60rem)}
+.memories-tv .slide-frame{height:clamp(10rem,50vh,40rem)}
+.memories-tv .top nav{display:none}
+
+/* M1: borderless photos; the glow is a blurred copy of the photo itself, so it takes the photo's own colours and size */
+.memories-tv .slide-frame{--fh:calc(100svh - 24vh - 3.6rem);height:var(--fh);border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.memories-tv .slide{display:grid;place-items:center}
+.memories-tv .slide-fit{position:relative;display:grid}
+.memories-tv .slide-photo{position:relative;z-index:1;width:auto;height:auto;max-height:var(--fh);max-width:calc(100vw - 8rem);border-radius:.5rem}
+.memories-tv .slide-blur{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;border-radius:.5rem;filter:blur(3.6rem) saturate(1.7) brightness(1.15);transform:scale(1.2);opacity:.85;animation:photo-glow 6s ease-in-out infinite alternate}
+@keyframes photo-glow{from{opacity:.6;transform:scale(1.14)}to{opacity:1;transform:scale(1.38)}}
+/* M1: soft glints in the artwork twinkle and drift slowly */
+body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{display:block;content:'';position:fixed;inset:0;z-index:0;pointer-events:none;filter:none;opacity:.5;
+  background:
+    radial-gradient(circle at 12% 38%,#ffd98a55 0 1.6vmin,transparent 2.6vmin),
+    radial-gradient(circle at 88% 30%,#ffe9a84d 0 2.2vmin,transparent 3.6vmin),
+    radial-gradient(circle at 24% 72%,#ffd98a40 0 1.8vmin,transparent 3vmin),
+    radial-gradient(circle at 76% 64%,#fff2c840 0 1.4vmin,transparent 2.4vmin),
+    radial-gradient(circle at 58% 84%,#ffd98a40 0 2vmin,transparent 3.2vmin);
+  animation:glint-a 9s ease-in-out infinite alternate}
+body.memories-tv[data-scene=memories]::after{
+  background:
+    radial-gradient(circle at 36% 22%,#ffe9a84d 0 1.2vmin,transparent 2.2vmin),
+    radial-gradient(circle at 66% 46%,#ffd98a40 0 2.4vmin,transparent 3.8vmin),
+    radial-gradient(circle at 6% 58%,#fff2c84d 0 1.5vmin,transparent 2.5vmin),
+    radial-gradient(circle at 94% 80%,#ffd98a40 0 1.7vmin,transparent 2.9vmin),
+    radial-gradient(circle at 44% 56%,#ffe9a833 0 1.3vmin,transparent 2.3vmin);
+  animation:glint-b 13s ease-in-out -4s infinite alternate}
+@keyframes glint-a{0%{opacity:.15;transform:translate3d(0,0,0)}50%{opacity:.7}100%{opacity:.25;transform:translate3d(1.2vmin,-1.6vmin,0)}}
+@keyframes glint-b{0%{opacity:.6;transform:translate3d(0,0,0)}50%{opacity:.15}100%{opacity:.55;transform:translate3d(-1.4vmin,1.2vmin,0)}}
+@media(prefers-reduced-motion:reduce){.memories-tv .slide-blur,body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{animation:none!important}}
+
+/* M1: caption and counter float in the bottom corners so the photo can reach the bottom edge */
+.memories-tv .album{width:100%;max-width:none}
+.memories-tv .album-meta{position:fixed;left:1.2rem;right:1.2rem;bottom:.5rem;z-index:3;margin:0;pointer-events:none;text-shadow:0 1px 6px #000a}
+.memories-tv main{overflow:clip}
+
+/* M1: soft photo edges (feathered mask over the glow) and an overlay transition:
+   the new photo fades in on top while the old one stays underneath and fades out afterwards */
+.memories-tv .slide-photo{border-radius:0;--feather:clamp(1rem,2.2vmin,2rem);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent),linear-gradient(180deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent),linear-gradient(180deg,transparent,#000 var(--feather),#000 calc(100% - var(--feather)),transparent);
+  mask-composite:intersect}
+.memories-tv .slide-blur{border-radius:0}
+.memories-tv .slide.on{z-index:2;transition:opacity 1.2s ease}
+.memories-tv .slide:not(.on){z-index:1;transition:opacity .9s ease .5s}
+@media(prefers-reduced-motion:reduce){.memories-tv .slide.on,.memories-tv .slide:not(.on){transition:none}}

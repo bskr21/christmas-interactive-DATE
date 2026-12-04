@@ -17,6 +17,21 @@ let slideTimer, shownSlide, localFailed = new Set(), seenOrnaments = new Set(), 
 const pending = new Map()
 if (role === 'display') document.body.classList.add('projection')
 const scene = name => document.body.dataset.scene = name
+// M1 (Our Memories on TV): bare chrome, the brand becomes a house icon back to the home page.
+const brand = document.querySelector('.brand')
+const brandHtml = brand.innerHTML
+function chrome(memoriesTv) {
+  const on = Boolean(memoriesTv)
+  document.body.classList.toggle('memories-tv', on)
+  document.querySelector('.top nav').hidden = on
+  if (on) {
+    brand.setAttribute('aria-label', 'Kembali ke beranda')
+    brand.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg>'
+  } else {
+    brand.removeAttribute('aria-label')
+    brand.innerHTML = brandHtml
+  }
+}
 
 // ---------- helpers ----------
 function element(tag, value, className) {
@@ -213,7 +228,7 @@ function home() {
   const cards = element('div', '', 'cards')
   for (const info of Object.values(activities)) {
     const card = element('a', '', 'card')
-    card.href = '/join'
+    card.href = info === activities.memories ? '/display' : '/join' // Our Memories is TV-only
     const symbol = element('span', info.icon, 'card-icon')
     symbol.setAttribute('aria-hidden', 'true')
     const arrow = element('i', '→', 'card-arrow')
@@ -233,7 +248,9 @@ function display() {
   clearInterval(slideTimer)
   shownSlide = undefined
   const info = activities[current.activity]
-  scene(!info ? 'cabin' : 'hearth')
+  const memoriesTv = current.activity === 'memories'
+  chrome(memoriesTv)
+  scene(memoriesTv ? 'memories' : !info ? 'cabin' : 'hearth')
   const sharing = current.activity === 'sharing' || current.activity === 'gratitude'
   artScene(current.activity)
   const controls = element('div', '', 'actions')
@@ -243,7 +260,7 @@ function display() {
       else await document.documentElement.requestFullscreen()
     } catch { connection.textContent = 'Layar penuh tidak tersedia di browser ini.' }
   }, true))
-  const parts = [hero(info ? info.title : 'Merry Christmas!', info ? '' : 'Sesi akan dimulai setelah host siap.', !info)]
+  const parts = memoriesTv ? [] : [hero(info ? info.title : 'Merry Christmas!', info ? '' : 'Sesi akan dimulai setelah host siap.', !info)]
   if (current.activity === 'memories') parts.push(slideshowView())
   else if (info) {
     const prompt = element('p', current.prompt, 'paper')
@@ -252,7 +269,7 @@ function display() {
     parts.push(prompt, closed)
     parts.push(current.activity === 'gratitude' ? treeView() : storyView())
   }
-  parts.push(joinBox(), controls)
+  if (!memoriesTv) parts.push(joinBox(), controls)
   if (sharing) parts.unshift(homeLink())
   app.replaceChildren(...parts)
   tvUpdate()
@@ -326,7 +343,9 @@ function slideTick() {
     api('/api/media-failed', {id: item.id}).catch(() => {})
     slideTick()
   })
-  incoming.replaceChildren(blur, photo)
+  const fit = element('span', '', 'slide-fit')
+  fit.append(blur, photo)
+  incoming.replaceChildren(fit)
   incoming.classList.add('on')
   outgoing.classList.remove('on')
   wrap.querySelector('.album-caption').textContent = item.name
@@ -533,11 +552,9 @@ function participant(viewIndex) {
   artScene(current.activity)
   scene('hearth')
   const info = activities[current.activity]
+  // Our Memories is TV-only: the phone page just waits while it runs.
   if (!info || current.activity === 'memories') {
-    const message = current.activity === 'memories'
-      ? stack(element('h2', 'Lihat ke layar TV'), element('p', 'Slideshow sedang berjalan di layar TV. Tidak ada yang perlu dikirim sekarang. Halaman ini akan berganti otomatis saat sesi berikutnya dibuka.'))
-      : stack(element('h2', 'Menunggu sesi dimulai'), element('p', 'Halaman ini akan mengikuti sesi yang dibuka host. Tidak perlu memuat ulang.'))
-    app.replaceChildren(hero(info ? info.title : 'Selamat datang!', info ? 'Kenangan kita bersama.' : ''), message)
+    app.replaceChildren(hero('Selamat datang!', ''), stack(element('h2', 'Menunggu sesi dimulai'), element('p', 'Halaman ini akan mengikuti sesi yang dibuka host. Tidak perlu memuat ulang.')))
     return
   }
   const snapshot = current

@@ -12,7 +12,7 @@ const files = new Map([
   ['/app.js', ['app.js', 'text/javascript']],
   ['/backend.js', ['backend.js', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
-  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'sharing-bg.webp', 'gratitude-bg.webp'].map(file => ['/' + file, [file, 'image/webp']])
+  ...['cabin-left.webp', 'cabin-right.webp', 'cabin.webp', 'hearth.webp', 'tree.webp', 'sharing-bg.webp', 'gratitude-bg.webp', 'memories-bg.webp'].map(file => ['/' + file, [file, 'image/webp']])
 ])
 const reject = (status, message) => { throw Object.assign(new Error(message), {status}) }
 const first = (env, names) => names.map(name => env[name]).find(Boolean) || ''
