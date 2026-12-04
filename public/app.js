@@ -116,15 +116,16 @@ function paginate(text, size = PAGE_CHARS) {
   return pages.length ? pages : ['']
 }
 
-function joinBox() {
+function joinBox(kind) {
+  const target = joinUrl + (kind ? '#' + kind : '')
   const join = element('div', '', 'join-box')
   const image = element('img')
-  image.src = '/api/qr?url=' + encodeURIComponent(joinUrl)
+  image.src = '/api/qr?url=' + encodeURIComponent(target)
   image.alt = 'Pindai untuk membuka halaman peserta'
   image.width = 112
   image.height = 112
-  const address = element('a', joinUrl, 'join-address')
-  address.href = joinUrl
+  const address = element('a', target, 'join-address')
+  address.href = target
   join.append(image, address)
   return join
 }
@@ -287,7 +288,7 @@ function display() {
     const prompt = element('p', current.prompts[view].text, 'paper')
     const closed = element('p', '', 'status closed-note')
     closed.setAttribute('role', 'status')
-    parts.push(hero(info.title, ''), prompt, closed, view === 'gratitude' ? treeView() : storyView(), joinBox())
+    parts.push(hero(info.title, ''), prompt, closed, view === 'gratitude' ? treeView() : storyView(), joinBox(view))
   }
   if (sharing) parts.unshift(homeLink())
   app.replaceChildren(...parts)
