@@ -120,7 +120,7 @@ function home() {
     symbol.setAttribute('aria-hidden', 'true')
     const arrow = element('i', '→', 'card-arrow')
     arrow.setAttribute('aria-hidden', 'true')
-    card.append(symbol, element('strong', info.title), element('small', info.blurb), arrow)
+    card.append(symbol, element('strong', info.title), arrow)
     cards.append(card)
   }
   app.replaceChildren(hero('Merry Christmas!', '', true), cards)
