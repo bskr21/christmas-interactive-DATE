@@ -237,7 +237,9 @@ function slideTick() {
     api('/api/media-failed', {id: item.id}).catch(() => {})
     slideTick()
   })
-  incoming.replaceChildren(blur, photo)
+  const fit = element('span', '', 'slide-fit')
+  fit.append(blur, photo)
+  incoming.replaceChildren(fit)
   incoming.classList.add('on')
   outgoing.classList.remove('on')
   wrap.querySelector('.album-caption').textContent = item.name

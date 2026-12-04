@@ -189,15 +189,13 @@ body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memori
 .memories-tv .slide-frame{height:clamp(10rem,50vh,40rem)}
 .memories-tv .top nav{display:none}
 
-/* M1: borderless photos wrapped in a slowly pulsing glow that follows each photo's own size */
-.memories-tv .slide-frame{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+/* M1: borderless photos; the glow is a blurred copy of the photo itself, so it takes the photo's own colours and size */
+.memories-tv .slide-frame{--fh:clamp(10rem,50vh,40rem);height:var(--fh);border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
 .memories-tv .slide{display:grid;place-items:center}
-.memories-tv .slide-blur{display:none}
-.memories-tv .slide-photo{width:auto;height:auto;max-width:calc(100% - 2rem);max-height:calc(100% - 2rem);border-radius:.5rem;animation:photo-glow 6s ease-in-out infinite alternate}
-@keyframes photo-glow{
-  from{box-shadow:0 0 18px 4px #ffe9a866,0 0 48px 10px #ffd16038,0 0 90px 24px #ffd16018}
-  to{box-shadow:0 0 28px 8px #ffe9a8a6,0 0 72px 20px #ffd16060,0 0 130px 42px #ffd16030}
-}
+.memories-tv .slide-fit{position:relative;display:grid}
+.memories-tv .slide-photo{position:relative;z-index:1;width:auto;height:auto;max-height:calc(var(--fh) - 3rem);max-width:min(56rem,calc(100vw - 6rem));border-radius:.5rem}
+.memories-tv .slide-blur{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:fill;border-radius:.5rem;filter:blur(2.2rem) saturate(1.7) brightness(1.15);transform:scale(1.1);opacity:.85;animation:photo-glow 6s ease-in-out infinite alternate}
+@keyframes photo-glow{from{opacity:.55;transform:scale(1.06)}to{opacity:1;transform:scale(1.2)}}
 /* M1: soft glints in the artwork twinkle and drift slowly */
 body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{display:block;content:'';position:fixed;inset:0;z-index:0;pointer-events:none;filter:none;opacity:.5;
   background:
@@ -217,4 +215,4 @@ body.memories-tv[data-scene=memories]::after{
   animation:glint-b 13s ease-in-out -4s infinite alternate}
 @keyframes glint-a{0%{opacity:.15;transform:translate3d(0,0,0)}50%{opacity:.7}100%{opacity:.25;transform:translate3d(1.2vmin,-1.6vmin,0)}}
 @keyframes glint-b{0%{opacity:.6;transform:translate3d(0,0,0)}50%{opacity:.15}100%{opacity:.55;transform:translate3d(-1.4vmin,1.2vmin,0)}}
-@media(prefers-reduced-motion:reduce){.memories-tv .slide-photo,body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.memories-tv .slide-blur,body.memories-tv[data-scene=memories]::before,body.memories-tv[data-scene=memories]::after{animation:none!important}}
