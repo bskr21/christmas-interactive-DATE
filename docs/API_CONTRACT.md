@@ -7,7 +7,7 @@ Single event, id `00000000-0000-4000-8000-000000000001`.
 ## Tables (RLS on everywhere)
 | Table | anon (TV/phone) | admin |
 |---|---|---|
-| `event_state` (1 row) | select | update `active_activity` (`home|memories|sharing|gratitude`), `submissions_open`, `moderation_required` (default false: kiriman langsung tayang), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index`, `spotlight`, `slide_started_at`, `music_playing` (see *TV sync fields*) |
+| `event_state` (1 row) | select | update `active_activity` (deprecated: tidak dipakai FE maupun `submit_entry`; dibiarkan demi kompatibilitas), `submissions_open`, `moderation_required` (default false: kiriman langsung tayang), `active_prompt_id`, `slide_duration_sec` (2–60, default 5), `slide_loop`, `slide_shuffle`, `slide_paused`, `slide_index`, `spotlight`, `slide_started_at`, `music_playing` (see *TV sync fields*) |
 | `prompts` | select | CRUD |
 | `photos` | select `status='ready'` | CRUD (`uploading|ready|failed`) |
 | `background_music` (≤1 per event) | select | CRUD |
@@ -27,7 +27,7 @@ const { data, error } = await supabase.rpc('submit_entry', {
 })
 // data = { id, status: 'pending'|'shown', duplicate: boolean }
 ```
-Retry with the same `p_idempotency_key` returns the same row with `duplicate:true` (zero duplicates). Errors (`error.message`, HTTP 400): `submissions_closed` (closed or activity mismatch), `invalid_body`, `invalid_kind`, `invalid_prompt`, `rate_limited` (>20/min per client), `missing_keys`, `event_not_found`. Success means persisted; if `status` is `pending` (moderation on), show "menunggu persetujuan host".
+Retry with the same `p_idempotency_key` returns the same row with `duplicate:true` (zero duplicates). Errors (`error.message`, HTTP 400): `submissions_closed` (hanya bila `submissions_open=false`; tidak ada lagi syarat sesi aktif — Sharing dan Gratitude bisa dikirim kapan saja selama dibuka), `invalid_body`, `invalid_kind`, `invalid_prompt`, `rate_limited` (>20/min per client), `missing_keys`, `event_not_found`. Success means persisted; if `status` is `pending` (moderation on), show "menunggu persetujuan host".
 
 ## Moderation / ornaments (admin)
 `update submissions set status='shown' where id=…`. Gratitude → exactly one ornament (repeat approvals do nothing); `skipped|hidden` removes it. Ornament `ornament` ∈ `star|ball|bell|heart|candy|gift`, `pos_x/pos_y` 0..1 relative to the tree image (server-assigned, deterministic; FE may nudge to avoid overlap).
