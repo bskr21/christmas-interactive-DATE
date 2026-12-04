@@ -284,6 +284,18 @@ async function moderate({id, status}) {
   }
 }
 
+// Permanent delete (admin RLS policy submissions_admin_delete; ornaments/keys cascade). Clears the TV spotlight if it points at the row.
+async function removeSubmission({id}) {
+  if (!id) fail('Kiriman tidak valid.', 400)
+  const gone = await rest('submissions', 'id=eq.' + encodeURIComponent(id), {method: 'DELETE', auth: true, headers: {Prefer: 'return=representation'}})
+  if (!gone?.length) fail('Kiriman tidak ditemukan atau sudah dihapus.', 404)
+  const state = await one('event_state', 'select=spotlight&event_id=eq.' + EVENT)
+  const spot = {...(state?.spotlight || {})}
+  let changed = false
+  for (const field of ['story', 'card']) if (spot[field] === id) { delete spot[field]; if (field === 'story') delete spot.page; changed = true }
+  if (changed) await patchState({spotlight: spot})
+}
+
 async function album(input) {
   const rows = await rest('photos', 'select=id,storage_path,sort_order,created_at&event_id=eq.' + EVENT + '&order=sort_order.asc,created_at.asc', {auth: true})
   const index = rows.findIndex(row => row.id === input.id)
@@ -360,6 +372,7 @@ export async function api(route, body) {
   if (route === '/api/admin/prompt') await setPrompt(body)
   else if (route === '/api/admin/session') { if (typeof body.open !== 'boolean') fail('Status sesi tidak valid.', 400); await patchState({submissions_open: body.open}) }
   else if (route === '/api/admin/moderation') await moderate(body)
+  else if (route === '/api/admin/submission-delete') await removeSubmission(body)
   else if (route === '/api/admin/spotlight') await setSpotlight(body)
   else if (route === '/api/admin/slideshow') await slideshow(body)
   else if (route === '/api/admin/album') await album(body)
