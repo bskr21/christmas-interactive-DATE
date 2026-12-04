@@ -175,3 +175,21 @@ body[data-scene=hearth]{--scene:url('/hearth.webp')}body[data-scene=cabin]{--sce
 body[data-scene]::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#34c58a40,#ffd16614 50%,#0b5a3f80),var(--scene) center/cover;filter:brightness(1.3) saturate(1.25)}
 h1{text-shadow:none;filter:drop-shadow(0 3px 10px #0b4a3499);background:linear-gradient(180deg,#fff,#fff0c0);-webkit-background-clip:text;background-clip:text}
 .album-empty,.story p,.paper,.card strong{font-family:ui-rounded,'SF Pro Rounded','Nunito',system-ui,sans-serif}
+
+/* Home (H1/H2): tanpa menu atas, tiga kartu bergaya papan hijau */
+body.is-home .top,body.is-home footer{display:none}
+body.is-home main{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(.8rem,3vh,1.8rem);padding:clamp(.75rem,3vh,2rem) clamp(.75rem,4vw,3rem)}
+body.is-home .hero{margin:0;width:min(100%,38rem)}
+body.is-home .hero small,body.is-home .hero p,body.is-home .hero .lights{display:none}
+body.is-home .hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2rem,9vw,4.2rem);line-height:1.02;padding:.45em .6em .55em;border-radius:1.6rem 1.6rem 1rem 1rem;background:linear-gradient(160deg,#7a5434,#4e3320);border:2px solid #c99a5a;box-shadow:0 14px 34px #0006,inset 0 2px 0 #ffffff33;color:#fff3d4;text-shadow:0 3px 8px #0008;text-transform:uppercase}
+body.is-home .hero .sub{display:inline-block;margin:-.7rem 0 0;padding:.3rem 1.6rem;background:#b3242b;color:#fff3d4;font-size:clamp(.9rem,3.4vw,1.4rem);letter-spacing:.06em;border-radius:.3rem;box-shadow:0 6px 16px #0006;position:relative}
+body.is-home .cards{width:min(100%,64rem);grid-template-columns:repeat(3,1fr);gap:clamp(.7rem,2vw,1.4rem)}
+body.is-home .card{min-height:0;padding:clamp(1rem,3vh,1.6rem) 1rem;gap:.45rem;background:linear-gradient(170deg,#1f6a38,#12471f);border:2px solid #ffe9a8;border-radius:1.6rem;box-shadow:0 0 22px #ffd97a66,0 14px 30px #0006,inset 0 0 18px #ffffff1a;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.is-home .card-icon{background:none;box-shadow:none;color:#fff3d4;width:auto;height:auto;font-size:clamp(2.2rem,6vh,3.4rem);text-shadow:0 3px 10px #0007}
+body.is-home .card strong{color:#fff3d4;font-size:clamp(1.1rem,3.2vh,1.5rem)}
+body.is-home .card small{color:#f3e9c9;font-size:clamp(.82rem,2.2vh,1rem)}
+.card-arrow{display:grid;place-items:center;width:2.75rem;height:2.75rem;margin:.2rem auto 0;border:2px solid #fff3d4;border-radius:50%;color:#fff3d4;font-style:normal;font-size:1.3rem;transition:transform .25s}
+a.card:hover .card-arrow,a.card:focus-visible .card-arrow{transform:translateX(4px)}
+a.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:640px){body.is-home .cards{grid-template-columns:1fr}body.is-home .card{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i t a" "i s a";text-align:left;align-items:center;column-gap:1rem;padding:.8rem 1rem}body.is-home .card-icon{grid-area:i}body.is-home .card strong{grid-area:t}body.is-home .card small{grid-area:s}body.is-home .card .card-arrow{grid-area:a;margin:0}}
+@media(prefers-reduced-motion:reduce){.card-arrow{transition:none}a.card:hover .card-arrow{transform:none}}

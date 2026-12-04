@@ -111,18 +111,19 @@ function joinBox() {
 // ---------- home ----------
 function home() {
   scene('cabin')
+  document.body.classList.add('is-home')
   const cards = element('div', '', 'cards')
   for (const info of Object.values(activities)) {
     const card = element('a', '', 'card')
     card.href = '/join'
-    const symbol = element('span', info.icon)
+    const symbol = element('span', info.icon, 'card-icon')
     symbol.setAttribute('aria-hidden', 'true')
-    card.append(symbol, element('strong', info.title), element('small', info.blurb))
+    const arrow = element('i', '→', 'card-arrow')
+    arrow.setAttribute('aria-hidden', 'true')
+    card.append(symbol, element('strong', info.title), element('small', info.blurb), arrow)
     cards.append(card)
   }
-  const actions = element('div', '', 'actions home-actions')
-  actions.append(link('Gabung sebagai peserta', '/join'), link('Buka layar TV', '/display'))
-  app.replaceChildren(hero('Merry Christmas!', 'Rayakan Natal bersama: kenang foto, bagikan cerita, dan gantungkan ucapan syukur.', true), cards, actions)
+  app.replaceChildren(hero('Merry Christmas!', '', true), cards)
 }
 
 // ---------- TV ----------
